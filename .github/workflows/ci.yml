@@ -38,3 +38,9 @@ jobs:
 
       - name: Check bundle and star table budgets
         run: npm run check:budget
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end browser validation
+        run: npm run test:e2e

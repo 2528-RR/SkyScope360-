@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildOpenMeteoUrl, clearWeatherCache, fetchOpenMeteoForecast, parseOpenMeteoForecast } from '../../src/weather/openMeteo';
+import { buildOpenMeteoUrl, clearWeatherCache, fetchOpenMeteoForecast, findForecastHour, parseOpenMeteoForecast } from '../../src/weather/openMeteo';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -34,6 +34,17 @@ describe('Open-Meteo forecast adapter', () => {
 
   it('rejects malformed arrays instead of silently inventing values', () => {
     expect(() => parseOpenMeteoForecast({ timezone: 'UTC', hourly: { time: [1797278400], cloud_cover: [] } })).toThrow(/cloud_cover/u);
+  });
+
+  it('handles missing values and a selected date outside the forecast without throwing', () => {
+    expect(() => parseOpenMeteoForecast({ timezone: 'UTC', hourly: { time: [1797278400] } })).toThrow(/cloud_cover/u);
+    const forecast = parseOpenMeteoForecast({ timezone: 'UTC', hourly: { time: [Date.parse('2026-12-14T20:00:00Z') / 1000], cloud_cover: [0], cloud_cover_low: [0], cloud_cover_mid: [0], cloud_cover_high: [0], visibility: [10_000], relative_humidity_2m: [40], temperature_2m: [20] } });
+    expect(findForecastHour(forecast, new Date('2030-01-01T00:00:00Z'))).toBeNull();
+  });
+
+  it('surfaces provider HTTP errors to the caller', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('upstream error', { status: 503 })));
+    await expect(fetchOpenMeteoForecast({ latitudeDeg: 0, longitudeDeg: 0, heightMeters: 0 })).rejects.toThrow(/HTTP 503/u);
   });
 
   it('caches by rounded coordinates for 30 minutes and refreshes after expiry', async () => {

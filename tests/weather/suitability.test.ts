@@ -17,4 +17,19 @@ describe('forecast-based observing estimate', () => {
     expect(scoreObservingConditions({ ...base, totalCloudPercent: 70 }).rating).toBe('Poor');
     expect(scoreObservingConditions({ ...base, totalCloudPercent: 140 }).score).toBe(0);
   });
+
+  it('covers eight independent handcrafted weather and sky cases', () => {
+    const clear = { totalCloudPercent: 0, lowCloudPercent: 0, visibilityKm: 25, moonAboveHorizon: false, moonIlluminationPercent: 0, moonAltitudeDeg: 0, sunAltitudeDeg: -20 };
+    const cases = [
+      [clear, 'Good'],
+      [{ ...clear, totalCloudPercent: 45 }, 'Fair'],
+      [{ ...clear, totalCloudPercent: 70 }, 'Poor'],
+      [{ ...clear, sunAltitudeDeg: -5 }, 'Not dark yet'],
+      [{ ...clear, totalCloudPercent: 55, lowCloudPercent: 90 }, 'Poor'],
+      [{ ...clear, totalCloudPercent: 55, visibilityKm: 2 }, 'Fair'],
+      [{ ...clear, totalCloudPercent: 55, moonAboveHorizon: true, moonIlluminationPercent: 100, moonAltitudeDeg: 90 }, 'Poor'],
+      [{ ...clear, totalCloudPercent: 100, lowCloudPercent: 100, visibilityKm: 0 }, 'Poor'],
+    ] as const;
+    for (const [input, rating] of cases) expect(scoreObservingConditions(input).rating).toBe(rating);
+  });
 });

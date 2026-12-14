@@ -59,6 +59,11 @@ export async function fetchOpenMeteoForecast(location: ObserverLocation, signal?
   return forecast;
 }
 
+export function findForecastHour(forecast: WeatherForecast, date: Date): WeatherHour | null {
+  const target = localInputValue(date, forecast.timezone).slice(0, 13);
+  return forecast.hours.find((hour) => hour.localTime.slice(0, 13) === target) ?? null;
+}
+
 export function parseOpenMeteoForecast(value: unknown): WeatherForecast {
   if (!isRecord(value) || typeof value.timezone !== 'string' || !isValidTimeZone(value.timezone) || !isRecord(value.hourly)) {
     throw new TypeError('Open-Meteo returned an invalid timezone or hourly forecast.');

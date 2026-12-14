@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { validateObserverLocation, type ObserverLocation } from './astro/coords';
 import { AboutDialog } from './ui/AboutDialog';
 import { CITY_PRESETS, type CityPreset, type SelectedPlace } from './ui/locationPresets';
@@ -7,14 +7,15 @@ import { formatLocalDateTime, formatTimeZoneOffset, localDateTimeToUtc, localInp
 import { SkyViewport } from './sky/SkyViewport';
 import type { SkySelection } from './sky/SkyViewport';
 import { resolveTimeZone } from './ui/timeZoneLookup';
-import { MapPicker } from './ui/MapPicker';
 import { getMoonPosition } from './astro/moon';
 import { getPlanetPosition, getSunPosition } from './astro/solarSystem';
 import { getRiseSet } from './astro/riseSet';
 import { classifyTwilight } from './astro/twilight';
-import { fetchOpenMeteoForecast, type WeatherForecast, type WeatherHour } from './weather/openMeteo';
+import { fetchOpenMeteoForecast, findForecastHour, type WeatherForecast, type WeatherHour } from './weather/openMeteo';
 import { scoreObservingConditions, type SuitabilityResult } from './weather/suitability';
 import { findBestObservingWindow, type BestObservingWindow } from './weather/bestWindow';
+
+const MapPicker = lazy(() => import('./ui/MapPicker').then((module) => ({ default: module.MapPicker })));
 
 function presetFromId(id: string | null): CityPreset | null {
   return CITY_PRESETS.find((preset) => preset.id === id) ?? null;
@@ -120,9 +121,8 @@ export default function App() {
   const forecastLocalInput = useMemo(() => weatherForecast ? localInputValue(date, weatherForecast.timezone) : '', [weatherForecast, date]);
   const selectedWeatherHour = useMemo(() => {
     if (!weatherForecast) return null;
-    const key = forecastLocalInput.slice(0, 13);
-    return weatherForecast.hours.find((hour) => hour.localTime.slice(0, 13) === key) ?? null;
-  }, [weatherForecast, forecastLocalInput]);
+    return findForecastHour(weatherForecast, date);
+  }, [weatherForecast, date]);
   const weatherNow = useMemo(() => {
     if (!selectedWeatherHour || !location) return null;
     return calculateWeatherConditions(selectedWeatherHour, date, location);
@@ -338,6 +338,7 @@ function WeatherPanel({ forecast, selectedHour, conditions, bestWindow, loading,
       {loading && <p>{strings.weather.loading}</p>}
       {error && <p role="alert">{error} <button type="button" onClick={onRetry}>{strings.weather.retry}</button></p>}
       {!loading && !error && !forecast && <p>{strings.weather.unavailable}</p>}
+      {!loading && !error && forecast && !selectedHour && <p>{strings.weather.unavailable}</p>}
       {!loading && !error && forecast && selectedHour && conditions && <>
         <p className={`weather-rating weather-rating--${conditions.rating.toLowerCase().replaceAll(' ', '-')}`}><strong>{strings.weather.ratings[conditions.rating]}</strong> · {conditions.score.toFixed(0)}/100</p>
         <p className="weather-note">{strings.weather.estimate}</p>
@@ -461,7 +462,7 @@ function LocationDialog({ open, onClose, onSelect }: LocationDialogProps) {
       <label className="location-coordinate"><span>{strings.location.latitude}</span><input inputMode="decimal" value={latitude} onChange={(event) => setLatitude(event.target.value)} /></label>
       <label className="location-coordinate"><span>{strings.location.longitude}</span><input inputMode="decimal" value={longitude} onChange={(event) => setLongitude(event.target.value)} /></label>
       <button type="button" onClick={() => setShowMap(!showMap)} aria-expanded={showMap}>{strings.location.mapButton}</button>
-      {showMap && <MapPicker center={mapCenter} onChoose={(lat, lon) => { setLatitude(lat.toFixed(5)); setLongitude(lon.toFixed(5)); }} />}
+      {showMap && <Suspense fallback={<p>{strings.location.mapLoading}</p>}><MapPicker center={mapCenter} onChoose={(lat, lon) => { setLatitude(lat.toFixed(5)); setLongitude(lon.toFixed(5)); }} /></Suspense>}
       {error && <p role="alert" className="location-error">{error}</p>}
       <button type="button" className="primary-button" onClick={() => void useCoordinates()} disabled={busy}>{busy ? strings.location.locating : strings.location.useCoordinates}</button>
       <button type="button" onClick={() => onSelect({ name: strings.cityNames[selectedPreset.id], observer: selectedPreset.observer, timeZone: selectedPreset.timeZone })}>{strings.location.apply}</button>

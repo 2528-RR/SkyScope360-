@@ -23,6 +23,7 @@ export const strings = {
     mapButton: 'Choose on map',
     mapLabel: 'Map for selecting an observing location',
     mapError: 'Map tiles could not be loaded. You can still enter coordinates manually.',
+    mapLoading: 'Loading the map…',
   },
   cityNames: {
     hyderabad: 'Hyderabad',

@@ -2,3 +2,5 @@ node_modules/
 dist/
 .vercel/
 work/
+test-results/
+playwright-report/
