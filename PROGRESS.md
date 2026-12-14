@@ -1,7 +1,7 @@
 # Progress
 
 Last updated: 2026-12-14
-Base commit: `30e52954241544f5398074bdc261b30fbc11707c` from the approved C1 branch.
+Phase 1 local commit: `1faead3` — `feat: scaffold SkyScope 360 Vite app` (branch `phase-1-scaffold`; not pushed).
 
 | Phase | Status | Notes |
 |---|---|---|
@@ -27,7 +27,7 @@ Publish local branch `phase-1-scaffold` to GitHub, then wait for Vercel's Git in
 - Vercel preview for that commit reached READY and returned HTTP 200 over HTTPS.
 
 ## Phase 1 evidence so far
-- Branch `phase-1-scaffold` exists locally; GitHub connector branch creation returned 403 (`Resource not accessible by integration`). The workspace cannot see `gh`, so this branch is not on GitHub yet.
+- Branch `phase-1-scaffold` exists locally at `1faead3`; GitHub connector branch creation returned 403 (`Resource not accessible by integration`). The workspace cannot see `gh`, so this branch is not on GitHub yet.
 - `npm ci --no-audit --no-fund`: passed.
 - `npm run typecheck`: passed.
 - `npm run build`: passed. Vite reports the JavaScript bundle is 198.61 kB gzip in its summary.
