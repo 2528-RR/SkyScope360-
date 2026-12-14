@@ -1,12 +1,12 @@
 # Progress
 
 Last updated: 2026-12-14
-Last commit: `a288790` — `chore: prepare SkyScope 360 project setup` (local only; push blocked by missing GitHub authentication)
+Last commit: local commits `a288790`, `2a5ed65`, and this C1 status update; none has been pushed.
 
 | Phase | Status | Notes |
 |---|---|---|
-| 0 — Project setup | Done locally | Prompt/spec/tracking documents and repository directory skeleton committed on `phase-0-project-setup`. Remote push remains unverified. |
-| 1 — Scaffold and first deployment | Not started | |
+| 0 — Project setup | Done locally | Prompt/spec/tracking documents and directory skeleton committed on `phase-0-project-setup`. |
+| 1 — Scaffold and first deployment | Not started | No app scaffold exists. |
 | 2 — Astronomy core | Not started | |
 | 3 — Data pipeline | Not started | |
 | 4 — Sky renderer | Not started | |
@@ -19,13 +19,13 @@ Last commit: `a288790` — `chore: prepare SkyScope 360 project setup` (local on
 | 11 — Publish | Not started | |
 
 ## Exact next action
-Complete Checkpoint C1: configure GitHub CLI authentication (or another Git credential method), verify a push, connect a hosting provider, and perform an approved empty-page test deployment. Wait for written approval before continuing beyond C1.
+Resolve C1 before app development: configure local GitHub CLI/credential authentication and verify a branch push; then create and verify a preview-only Vercel test deployment. The first deployment API call unexpectedly selected the production target and failed before publication; do not retry without explicitly setting and verifying preview target. Wait for written approval before proceeding past C1.
 
-## Verification so far
-- Cloned `https://github.com/2528-RR/SkyScope360-.git`; Git reported the remote repository is empty.
-- Confirmed local project files are present and the setup commit exists.
-- `node --version`: v24.18.0; `npm --version`: 11.16.0.
-- Git is installed and local author identity is configured.
-- GitHub CLI is not installed; Git push failed because no GitHub credentials are available.
-- Hosting login and test deployment were not run.
+## C1 evidence
+- GitHub connector: authenticated as the repository owner, with admin/push permission on `2528-RR/SkyScope360-`.
+- Local Git push: failed because GitHub credentials were unavailable; GitHub CLI is not installed.
+- Vercel connector: authentication succeeded; a Vercel project named `skyscope360` was created in the connected account.
+- Test deployment `dpl_4jVUwnkPrGN4uM33t74qH9Sb3sdH` was classified as `production` and ended in `ERROR` (`ENOENT`, `vite build` exited 127). It never reached READY; no production page was published. Do not treat its URL as a live deployment.
+- No Vercel preview deployment has been verified. Render workspace and Sites are not needed for this Vercel-based static-site plan.
+- Node.js `v24.18.0`; npm `11.16.0`; Git `2.56.0.windows.4`; GitHub CLI absent.
 - No application tests exist yet; no application code has been created.
