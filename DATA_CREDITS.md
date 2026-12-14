@@ -1,6 +1,6 @@
 # Data and software credits
 
-No star catalogue, constellation figures, map tiles, weather data, or textures are included yet. Those entries will be added with their exact versions, terms, attribution, and source links before use. License terms that are unclear or incompatible with public use are blockers.
+This document records software, catalogue, constellation, map, weather, and texture sources used by the application, with their versions, terms, attribution, and source links. License terms that are unclear or incompatible with public use are blockers.
 
 ## Software libraries
 
@@ -21,6 +21,8 @@ No star catalogue, constellation figures, map tiles, weather data, or textures a
 | ESLint | 10.17.0 | MIT | Lint checks | [npm](https://www.npmjs.com/package/eslint) |
 | typescript-eslint | 8.75.0 | MIT | TypeScript lint parser and rules | [npm](https://www.npmjs.com/package/typescript-eslint) |
 | sharp | 0.35.6 | Apache-2.0 | Reproducible conversion of NASA EXR/JPEG sources into budgeted WebP textures | [npm](https://www.npmjs.com/package/sharp) |
+| Leaflet | 1.9.4 | BSD-2-Clause | Interactive location map | [npm](https://www.npmjs.com/package/leaflet) |
+| @types/leaflet | 1.9.23 | MIT | Leaflet declarations for strict TypeScript | [npm](https://www.npmjs.com/package/@types/leaflet) |
 
 The exact versions are pinned in `package.json` and `package-lock.json`.
 
@@ -28,7 +30,7 @@ The exact versions are pinned in `package.json` and `package-lock.json`.
 
 The generated star catalogue in `public/data/stars.bin` and `public/data/stars-meta.json` is a filtered derivative of **HYG Database v4.1**, by David Nash / Astronexus. The pinned source is [`hyg/CURRENT/hygdata_v41.csv`](https://github.com/astronexus/HYG-Database/blob/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/CURRENT/hygdata_v41.csv) at commit `c7f7f883fe678cc7680169a50ccd7dcc49b060ce`, SHA-256 `d9f69fd86bbf90a4e4d52b4c5c53eacfa6dfc0bfdef85bfd94f095e0bebe4ebd`. HYG v4.1 is licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The generated subset is also supplied under CC BY-SA 4.0. It excludes the Sun, keeps visual magnitude ≤ 6.5, defaults missing B-V to 0.6 (40 stars), and omits HYG's 11 identified unofficial double-star suffix names. The catalogue source documents its proper names as drawn from the IAU list and gives the field units; its `pmra` field is mapped to the project’s RA*cos(dec) field using the Hipparcos convention. See the [HYG field guide](https://github.com/astronexus/HYG-Database/blob/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/README.md) and [Hipparcos astrometry documentation](https://hipparcos-tools.cosmos.esa.int/pstex/sect2_01.pdf).
 
-The HYG share-alike requirement applies to the redistributed derived star data. The source, modifications, licence link, and data files are identified in `public/data/ATTRIBUTION.md`. Owner review is pending at checkpoint C2.
+The HYG share-alike requirement applies to the redistributed derived star data. The source, modifications, licence link, and data files are identified in `public/data/ATTRIBUTION.md`. The product owner approved this CC BY-SA 4.0 redistribution at checkpoint C2.
 
 ## Constellations
 
@@ -44,3 +46,7 @@ NASA SVS says its content is public domain unless otherwise noted ([SVS FAQ](htt
 ## Independent test references
 
 `tests/astro/reference.json` stores the retrieval date, source, method, and endpoint for all independent validation values. It includes topocentric position samples from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and the [USNO Astronomical Applications API](https://aa.usno.navy.mil/data/api), plus catalogue astrometry sourced from [SIMBAD](https://simbad.cds.unistra.fr/). These are test references, not application-distributed datasets.
+
+## Location map
+
+The interactive map uses [Leaflet 1.9.4](https://leafletjs.com/) (BSD-2-Clause) and the OpenStreetMap standard raster tile server at `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. Map data is available under the [Open Database License (ODbL)](https://www.openstreetmap.org/copyright); attribution is visible in the map. The application follows the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/): it requests only map tiles in the user's visible viewport, offers no offline downloads or background prefetching, and lets the browser honor tile caching headers. The service is best-effort without an SLA. The user approved disclosing that map requests reveal the viewed area and network address to OpenStreetMap.

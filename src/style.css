@@ -182,6 +182,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 .location-select-label { display: grid; gap: 0.5rem; margin: 1rem 0; }
 .location-select-label span { color: #cbd5e1; }
 .location-select-label select { width: 100%; min-height: 48px; }
+.location-coordinate { display: grid; gap: 0.35rem; margin: 0.8rem 0; color: #cbd5e1; }
+.location-coordinate input { min-height: 44px; padding: 0.5rem 0.65rem; border: 1px solid #3f3f46; border-radius: 0.55rem; color: #f4f4f5; background: #111318; }
+.location-error { color: #fecaca !important; }
+.map-picker-wrap { margin: 0.8rem 0; }
+.map-picker { width: 100%; height: min(42vh, 22rem); min-height: 14rem; border-radius: 0.7rem; overflow: hidden; background: #151922; }
 
 @media (max-width: 760px) {
   .top-bar { align-items: flex-start; padding: 0.7rem 0.75rem; }

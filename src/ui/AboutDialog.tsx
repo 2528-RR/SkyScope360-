@@ -23,6 +23,10 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
         <button type="button" className="icon-button" aria-label={strings.about.close} onClick={() => dialogRef.current?.close()}>×</button>
       </div>
       <p>{strings.about.description}</p>
+      <section aria-labelledby="about-privacy-title">
+        <h3 id="about-privacy-title">{strings.about.privacyHeading}</h3>
+        <p>{strings.about.privacyStatement}</p>
+      </section>
       <section aria-labelledby="about-data-title">
         <h3 id="about-data-title">{strings.about.dataHeading}</h3>
         <p>{strings.about.generatedData}</p>

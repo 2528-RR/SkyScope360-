@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ObserverLocation } from './astro/coords';
+import { validateObserverLocation, type ObserverLocation } from './astro/coords';
 import { AboutDialog } from './ui/AboutDialog';
-import { CITY_PRESETS, type CityPreset } from './ui/locationPresets';
+import { CITY_PRESETS, type CityPreset, type SelectedPlace } from './ui/locationPresets';
 import { strings } from './ui/strings';
-import { formatLocalDateTime, formatTimeZoneOffset, localDateTimeToUtc, localInputValue } from './ui/timeZone';
+import { formatLocalDateTime, formatTimeZoneOffset, localDateTimeToUtc, localInputValue, shiftLocalDate } from './ui/timeZone';
 import { SkyViewport } from './sky/SkyViewport';
+import { resolveTimeZone } from './ui/timeZoneLookup';
+import { MapPicker } from './ui/MapPicker';
 
 function presetFromId(id: string | null): CityPreset | null {
   return CITY_PRESETS.find((preset) => preset.id === id) ?? null;
 }
 
-function initialPreset(): CityPreset | null {
+function initialPreset(): SelectedPlace | null {
   if (typeof window === 'undefined') return null;
-  return presetFromId(new URLSearchParams(window.location.search).get('city'));
+  const preset = presetFromId(new URLSearchParams(window.location.search).get('city'));
+  return preset ? { name: strings.cityNames[preset.id], observer: preset.observer, timeZone: preset.timeZone } : null;
 }
 
 function initialDate(): Date {
@@ -27,7 +30,7 @@ function initialDate(): Date {
 }
 
 export default function App() {
-  const [selectedCity, setSelectedCity] = useState<CityPreset | null>(initialPreset);
+  const [selectedCity, setSelectedCity] = useState<SelectedPlace | null>(initialPreset);
   const [date, setDate] = useState(initialDate);
   const [facingAzimuthDeg, setFacingAzimuthDeg] = useState(() => {
     const requested = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('facing');
@@ -49,22 +52,25 @@ export default function App() {
 
   useEffect(() => {
     if (!playing) return;
-    const timer = window.setInterval(() => setDate((current) => new Date(current.getTime() + stepMinutes * 60_000)), 1000);
+    const timer = window.setInterval(() => {
+      if (stepMinutes === 1440 && selectedCity) setDate((current) => shiftLocalDate(current, selectedCity.timeZone, 1));
+      else setDate((current) => new Date(current.getTime() + stepMinutes * 60_000));
+    }, 1000);
     return () => window.clearInterval(timer);
-  }, [playing, stepMinutes]);
+  }, [playing, stepMinutes, selectedCity]);
 
   const timeZone = selectedCity?.timeZone ?? 'UTC';
   const localInput = useMemo(() => localInputValue(date, timeZone), [date, timeZone]);
   const localDay = localInput.slice(0, 10);
   const localMinute = Number(localInput.slice(11, 13)) * 60 + Number(localInput.slice(14, 16));
   const observerDescription = selectedCity
-    ? `${strings.cityNames[selectedCity.id]} · ${selectedCity.observer.latitudeDeg.toFixed(4)}, ${selectedCity.observer.longitudeDeg.toFixed(4)}`
+    ? `${selectedCity.name} · ${selectedCity.observer.latitudeDeg.toFixed(4)}, ${selectedCity.observer.longitudeDeg.toFixed(4)}`
     : strings.location.chooseLocation;
 
-  function selectCity(preset: CityPreset): void {
-    setSelectedCity(preset);
-    setLocation(preset.observer);
-    setFacingAzimuthDeg(preset.observer.latitudeDeg < 0 ? 0 : 180);
+  function selectCity(place: SelectedPlace): void {
+    setSelectedCity(place);
+    setLocation(place.observer);
+    setFacingAzimuthDeg(place.observer.latitudeDeg < 0 ? 0 : 180);
     setLocationDialogOpen(false);
   }
 
@@ -79,18 +85,14 @@ export default function App() {
 
   function shiftLocalDay(days: number): void {
     if (!selectedCity) return;
-    const [year, month, day] = localDay.split('-').map(Number);
-    const shifted = new Date(Date.UTC(year ?? 2000, (month ?? 1) - 1, (day ?? 1) + days));
-    const targetDay = `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(shifted.getUTCDate()).padStart(2, '0')}`;
-    const local = `${targetDay}T${localInput.slice(11, 16)}`;
-    try {
-      setDate(localDateTimeToUtc(local, selectedCity.timeZone));
-    } catch {
-      setDate(localDateTimeToUtc(`${targetDay}T03:00`, selectedCity.timeZone));
-    }
+    setDate((current) => shiftLocalDate(current, selectedCity.timeZone, days));
   }
 
   function stepTime(direction: -1 | 1): void {
+    if (stepMinutes === 1440) {
+      shiftLocalDay(direction);
+      return;
+    }
     setDate((current) => new Date(current.getTime() + direction * stepMinutes * 60_000));
   }
 
@@ -109,7 +111,7 @@ export default function App() {
         <div className="brand-lockup">
           <h1>{strings.appName}</h1>
           <button type="button" className="location-button" onClick={() => setLocationDialogOpen(true)} aria-label={strings.location.setButton}>
-            <span className="location-button__eyebrow">{selectedCity ? strings.controls.currentLocation(strings.cityNames[selectedCity.id]) : strings.location.setButton}</span>
+            <span className="location-button__eyebrow">{selectedCity ? strings.controls.currentLocation(selectedCity.name) : strings.location.setButton}</span>
             <span>{observerDescription}</span>
           </button>
         </div>
@@ -142,7 +144,7 @@ export default function App() {
             type="range"
             min="0"
             max="1439"
-            step={stepMinutes}
+            step={stepMinutes === 1440 ? 1 : stepMinutes}
             value={localMinute}
             aria-label={strings.controls.timeLabel}
             onChange={(event) => {
@@ -185,12 +187,17 @@ function ToggleButton({ label, pressed, onClick }: ToggleButtonProps) {
 interface LocationDialogProps {
   open: boolean;
   onClose: () => void;
-  onSelect: (preset: CityPreset) => void;
+  onSelect: (place: SelectedPlace) => void;
 }
 
 function LocationDialog({ open, onClose, onSelect }: LocationDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [selectedId, setSelectedId] = useState<CityPreset['id']>('hyderabad');
+  const [latitude, setLatitude] = useState('17.385');
+  const [longitude, setLongitude] = useState('78.4867');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [showMap, setShowMap] = useState(false);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -198,6 +205,57 @@ function LocationDialog({ open, onClose, onSelect }: LocationDialogProps) {
     if (!open && dialog.open) dialog.close();
   }, [open]);
   const selectedPreset = CITY_PRESETS.find((preset) => preset.id === selectedId) ?? CITY_PRESETS[0]!;
+  const mapCenter = {
+    latitudeDeg: Number.isFinite(Number(latitude)) && Number(latitude) >= -90 && Number(latitude) <= 90 ? Number(latitude) : selectedPreset.observer.latitudeDeg,
+    longitudeDeg: Number.isFinite(Number(longitude)) && Number(longitude) >= -180 && Number(longitude) <= 180 ? Number(longitude) : selectedPreset.observer.longitudeDeg,
+    heightMeters: 0,
+  };
+  async function useCoordinates(): Promise<void> {
+    const observer = { latitudeDeg: Number(latitude), longitudeDeg: Number(longitude), heightMeters: 0 };
+    try {
+      validateObserverLocation(observer);
+    } catch {
+      setError(strings.location.invalidCoordinates);
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const timeZone = await resolveTimeZone(observer);
+      onSelect({ name: strings.location.manualName, observer, timeZone });
+    } catch {
+      setError(strings.location.timeZoneError);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function useGps(): Promise<void> {
+    if (!navigator.geolocation) {
+      setError(strings.location.locationError);
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const coordinates = await new Promise<GeolocationCoordinates>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+          (position) => resolve(position.coords), reject,
+          { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
+        );
+      });
+      const observer: ObserverLocation = {
+        latitudeDeg: coordinates.latitude,
+        longitudeDeg: coordinates.longitude,
+        heightMeters: Number.isFinite(coordinates.altitude) ? coordinates.altitude ?? 0 : 0,
+      };
+      const timeZone = await resolveTimeZone(observer);
+      onSelect({ name: strings.location.gpsName, observer, timeZone });
+    } catch {
+      setError(strings.location.locationError);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <dialog ref={dialogRef} className="location-dialog" aria-labelledby="location-dialog-title" aria-label={strings.location.pickerLabel} onClose={onClose}>
       <div className="about-dialog__header">
@@ -205,13 +263,20 @@ function LocationDialog({ open, onClose, onSelect }: LocationDialogProps) {
         <button type="button" className="icon-button" aria-label={strings.location.cancel} onClick={() => dialogRef.current?.close()}>×</button>
       </div>
       <p>{strings.location.prompt}</p>
+      <button type="button" onClick={() => void useGps()} disabled={busy}>{busy ? strings.location.locating : strings.location.useGps}</button>
       <label className="location-select-label">
         <span>{strings.location.chooseLocation}</span>
         <select value={selectedId} onChange={(event) => setSelectedId(event.target.value as CityPreset['id'])}>
           {CITY_PRESETS.map((preset) => <option key={preset.id} value={preset.id}>{strings.cityNames[preset.id]}</option>)}
         </select>
       </label>
-      <button type="button" className="primary-button" onClick={() => onSelect(selectedPreset)}>{strings.location.apply}</button>
+      <label className="location-coordinate"><span>{strings.location.latitude}</span><input inputMode="decimal" value={latitude} onChange={(event) => setLatitude(event.target.value)} /></label>
+      <label className="location-coordinate"><span>{strings.location.longitude}</span><input inputMode="decimal" value={longitude} onChange={(event) => setLongitude(event.target.value)} /></label>
+      <button type="button" onClick={() => setShowMap(!showMap)} aria-expanded={showMap}>{strings.location.mapButton}</button>
+      {showMap && <MapPicker center={mapCenter} onChoose={(lat, lon) => { setLatitude(lat.toFixed(5)); setLongitude(lon.toFixed(5)); }} />}
+      {error && <p role="alert" className="location-error">{error}</p>}
+      <button type="button" className="primary-button" onClick={() => void useCoordinates()} disabled={busy}>{busy ? strings.location.locating : strings.location.useCoordinates}</button>
+      <button type="button" onClick={() => onSelect({ name: strings.cityNames[selectedPreset.id], observer: selectedPreset.observer, timeZone: selectedPreset.timeZone })}>{strings.location.apply}</button>
     </dialog>
   );
 }

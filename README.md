@@ -3,7 +3,7 @@
 SkyScope 360 is a browser-based simulation of the sky for a chosen place and time. Its detailed scope, coordinate conventions, data rules, validation requirements, and deployment process are in [SPEC.md](SPEC.md), [MASTER_PROMPT.md](MASTER_PROMPT.md), and [AUTONOMOUS_RUN.md](AUTONOMOUS_RUN.md).
 
 ## Current phase
-Phase 3 data pipeline: the `src/astro` modules calculate star, Sun, Moon, planet, rise/set, and twilight data. The generated public data contains a magnitude-limited HYG star catalogue, all 88 constellation line figures, and NASA Milky Way and Moon textures. The sky renderer is the next phase.
+Phases 0–6 are implemented locally on stacked branches. The app renders a star field with the Sun, Moon, planets, Milky Way and compass; it supports five test-city presets, GPS, a map picker, manual coordinates, and local-time controls. Phases 7–9 remain before checkpoint C5. The current sky has not been visually validated against the missing reference screenshots.
 
 ## Local development
 
@@ -28,6 +28,8 @@ npm audit --omit=dev
 ```
 
 `data:build` and `textures:build` regenerate the committed public assets from checksum-pinned source files cached under the ignored `work/source/` directory. The build writes static files to `dist/`. `check:budget` enforces the 500 KiB gzipped JavaScript limit and the 300 KiB star-table limit.
+
+Location selection uses Leaflet and OpenStreetMap raster tiles. The map shows required attribution. Tile requests disclose the viewed map area and network address to OpenStreetMap; see the privacy statement in About and the usage policy linked in [DATA_CREDITS.md](DATA_CREDITS.md).
 
 ## Deployment
 

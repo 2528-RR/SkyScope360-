@@ -54,6 +54,25 @@ export function localInputValue(date: Date, timeZone: string): string {
   return `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`;
 }
 
+export function shiftLocalDate(date: Date, timeZone: string, days: number): Date {
+  if (!Number.isInteger(days)) throw new RangeError('Local date shifts must use whole days.');
+  const local = localInputValue(date, timeZone);
+  const [year, month, day] = local.slice(0, 10).split('-').map(Number);
+  const shifted = new Date(Date.UTC(year ?? 2000, (month ?? 1) - 1, (day ?? 1) + days));
+  const targetDay = `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(shifted.getUTCDate()).padStart(2, '0')}`;
+  const wallTime = local.slice(11, 16);
+  for (let minute = 0; minute <= 180; minute += 1) {
+    const target = new Date(Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate(), Number(wallTime.slice(0, 2)), Number(wallTime.slice(3, 5)) + minute));
+    const candidate = `${targetDay}T${String(target.getUTCHours()).padStart(2, '0')}:${String(target.getUTCMinutes()).padStart(2, '0')}`;
+    try {
+      return localDateTimeToUtc(candidate, timeZone);
+    } catch {
+      // A spring DST gap has no matching wall time; move forward to the first valid minute.
+    }
+  }
+  throw new RangeError(`No valid local time found on ${targetDay} in ${timeZone}.`);
+}
+
 function parseLocalDateTime(value: string): LocalDateTimeParts {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value);
   if (!match) throw new RangeError(`Invalid local date and time: ${value}.`);
