@@ -1,12 +1,12 @@
 # Progress
 
 Last updated: 2026-12-14
-Latest local commits: `2247a53` — Vite preview build setup; `634b40d` — C1 status and risk update.
+Base commit: `30e52954241544f5398074bdc261b30fbc11707c` from the approved C1 branch.
 
 | Phase | Status | Notes |
 |---|---|---|
-| 0 — Project setup | In progress | Minimal Vite build prerequisite prepared and committed locally for C1. Not the Phase 1 sky application. |
-| 1 — Scaffold and first deployment | Not started | No React UI, Three.js renderer, or astronomy modules have been started. |
+| 0 — Project setup | Done | C1 approved. |
+| 1 — Scaffold and first deployment | In progress | Local React/TypeScript/Vite/Three scaffold builds. Awaiting branch publication and Vercel preview. |
 | 2 — Astronomy core | Not started | |
 | 3 — Data pipeline | Not started | |
 | 4 — Sky renderer | Not started | |
@@ -19,14 +19,18 @@ Latest local commits: `2247a53` — Vite preview build setup; `634b40d` — C1 s
 | 11 — Publish | Not started | |
 
 ## Exact next action
-Resolve local GitHub CLI availability, verify `gh auth status`, push only `phase-0-setup`, and wait for its Vercel Git integration preview. Verify the deployment target is `preview`, wait for READY, then open the HTTPS URL and confirm the title. Do not create or push `main`, use a production deployment, or start Phase 1 before C1 approval.
+Publish local branch `phase-1-scaffold` to GitHub, then wait for Vercel's Git integration preview. Verify it is `preview`, reaches READY, and returns HTTP 200 over HTTPS with title `SkyScope 360`. Do not change `main` or deploy to production.
 
-## C1 evidence
-- GitHub connector is authenticated as the repository owner and reports admin/push permission on `2528-RR/SkyScope360-`.
-- The user reported completing `gh auth login` and `gh auth setup-git`, but this execution environment cannot find `gh`; `gh auth status` therefore could not be verified here.
-- `git push -u origin phase-0-setup` was attempted after local commit `2247a53` and failed before authentication because the bundled Git Credential Manager could not launch (`NtCreateDirectoryObject ... 0xC0000022`), then Git reported it could not read the HTTPS username.
-- Vercel connector is authenticated. Vercel project `skyscope360` is linked to `2528-RR/SkyScope360-`; its settings were updated to Framework Vite, install `npm ci`, build `npm run build`, output `dist`, Node `24.x`.
-- `.nvmrc` specifies Node `24`.
-- Local `npm ci --no-audit --no-fund`: passed. Local `npm run build`: passed; generated `dist/index.html` (728 bytes).
-- No push or Git-linked preview deployment exists. The prior direct file deployment was classified as `production` and failed with `ENOENT` before publication. No successful production page was published.
-- No astronomy or sky-rendering code has been added. No astronomy tests exist yet.
+## C1
+- The product owner approved C1 after manually pushing `phase-0-setup`.
+- Remote and local commit matched at `30e52954241544f5398074bdc261b30fbc11707c`.
+- Vercel preview for that commit reached READY and returned HTTP 200 over HTTPS.
+
+## Phase 1 evidence so far
+- Branch `phase-1-scaffold` exists locally; GitHub connector branch creation returned 403 (`Resource not accessible by integration`). The workspace cannot see `gh`, so this branch is not on GitHub yet.
+- `npm ci --no-audit --no-fund`: passed.
+- `npm run typecheck`: passed.
+- `npm run build`: passed. Vite reports the JavaScript bundle is 198.61 kB gzip in its summary.
+- `npm run check:budget`: passed at 196,963 bytes gzip; no star table exists yet, so that check is deferred to Phase 3.
+- `npm audit --omit=dev`: passed, zero vulnerabilities.
+- The preview still needs to be built from the Phase 1 branch and opened in a browser. No application unit or end-to-end tests have been added in this phase.
