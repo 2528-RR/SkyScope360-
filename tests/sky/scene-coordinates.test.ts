@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { horizontalToVector } from '../../src/astro/coords';
 
 function projectedScreenX(azimuthDeg: number, facingAzimuthDeg: number): number {
   const camera = new PerspectiveCamera(70, 1, 0.1, 100);
-  const facing = horizontalToVector({ altitudeDeg: 0, azimuthDeg: facingAzimuthDeg });
-  const target = new Vector3(facing.x, facing.y, facing.z);
-  camera.up.set(0, 1, 0);
-  camera.lookAt(target);
+  const radians = Math.PI / 180;
+  const yaw = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), facingAzimuthDeg * radians);
+  const pitch = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0);
+  camera.quaternion.copy(yaw).multiply(pitch);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
 

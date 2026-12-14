@@ -8,9 +8,9 @@ Current branch: `phase-3-data`, created from `phase-2-astro-core` and stacked on
 | 0 — Project setup | Done | C1 approved. |
 | 1 — Scaffold and first deployment | Done | Owner confirmed both previews Ready and the Phase 1 page showed the black SkyScope 360 canvas. |
 | 2 — Astronomy core | Done | 17 tests pass against independent JPL Horizons and USNO data; CI workflow and local quality gate are in place. No rendering code added. |
-| 3 — Data pipeline | Complete locally; C2 review pending | `phase-3-data` contains 8,920 filtered HYG stars, all 88 constellation figures, NASA Milky Way/Moon WebP textures, source checksums and public attribution/licence notices. 22 tests and the full local gate pass. Owner review of HYG CC BY-SA 4.0 share-alike terms is required at C2. GitHub integration currently shows only Phase 0 and Phase 1 remote branches; no Phase 2/3 preview exists until the owner pushes both branches. |
-| 4 — Sky renderer | Not started | |
-| 5 — Moon, Sun, planets | Not started | |
+| 3 — Data pipeline | Done | Owner approved CC BY-SA 4.0 publication terms at C2 and confirmed manually pushed branches. |
+| 4 — Sky renderer | Done locally | Coordinate orientation test preceded renderer; renderer, star field, sky dome, ground, compass, altitude grid, Milky Way, controls, city/time UI, and About/licence panel implemented. Local quality gates pass. Visual match awaits owner screenshots. |
+| 5 — Moon, Sun, planets | In progress | Stack on phase-4-sky-renderer. |
 | 6 — Location and time | Not started | |
 | 7 — Constellations and info panels | Not started | |
 | 8 — Weather and conditions | Not started | |
@@ -18,10 +18,7 @@ Current branch: `phase-3-data`, created from `phase-2-astro-core` and stacked on
 | 10 — Polish, mobile, accessibility | Not started | |
 | 11 — Publish | Not started | |
 
-## Exact next action
-Pause at C2 for owner review and approval of the HYG CC BY-SA 4.0 share-alike publication terms. After C2 approval, continue Phase 4 on a new branch stacked from `phase-3-data`. Owner pushes stacked branches manually. Never merge to `main` or deploy to production without written approval.
-
-## C1
+## Exact next action`r`nContinue directly with Phase 5 on `phase-5-moon`, then Phases 6–9 on stacked branches. Stop at C5 after Phase 9. Do not merge to `main` or deploy to production.`r`n`r`n## C1
 - The product owner approved C1 after manually pushing `phase-0-setup` and confirming both `phase-0-setup` and `phase-1-scaffold` previews were Ready.
 - The product owner confirmed the Phase 1 preview displayed the black screen with SkyScope 360.
 
@@ -43,3 +40,14 @@ Pause at C2 for owner review and approval of the HYG CC BY-SA 4.0 share-alike pu
 - Phase 3 implementation commit: `2f09261` — `feat: add Phase 3 data and texture pipeline`.
 - Phase 3 checkpoint documentation commit: `d62221e` — `docs: record Phase 3 C2 status`.
 - GitHub integration confirmed `phase-2-astro-core` and `phase-3-data` are not yet on `origin`; only `phase-0-setup` and `phase-1-scaffold` are present. Vercel's `skyscope360` project is linked to `2528-RR/SkyScope360-` (Vite, Node 24.x); its latest listed deployment is the Phase 1 branch (`READY`, API `target: null`). There is no Phase 3 URL until the owner pushes; confirm the new deployment target is Preview before opening it.
+
+## Phase 4 local evidence
+- Branch phase-4-sky-renderer is based on phase-3-data; coordinate mirror test was committed first as 502d0a6.
+- Added Three.js sky scene and star rendering, star magnitude/color/extinction controls, constellation lines, compass and altitude grid, Milky Way texture, pointer/keyboard/zoom controls, five city presets, local date/time controls, MIT application licence, and About data/licence section.
+- 
+pm run typecheck, 
+pm run lint, 
+pm run test (31 tests), 
+pm run build, and 
+pm run check:budget pass. Current gzip JavaScript is 234,967 / 512,000 bytes; star table 285,440 / 307,200 bytes.
+- docs/reference-screenshots is absent, so no Stellarium visual comparison is claimed.

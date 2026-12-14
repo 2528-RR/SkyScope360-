@@ -5,15 +5,12 @@
   color: #f4f4f5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  font-smooth: always;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-html,
-body,
-#root {
+html, body, #root {
   width: 100%;
   min-width: 360px;
   height: 100%;
@@ -21,45 +18,187 @@ body,
   margin: 0;
 }
 
-.sky-screen {
+body { overflow: hidden; }
+button, input, select { font: inherit; }
+button, select { color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-visible, a:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.app-shell {
   position: relative;
   width: 100%;
   height: 100%;
   min-height: 100svh;
   overflow: hidden;
-  background: #000;
+  isolation: isolate;
+  background: #03040a;
 }
 
+.sky-viewport { position: absolute; inset: 0; background: #03040a; }
 .sky-canvas {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
+  cursor: grab;
 }
+.sky-canvas:active { cursor: grabbing; }
 
-.app-heading {
+.top-bar {
   position: absolute;
-  inset: 1.5rem auto auto 1.5rem;
-  pointer-events: none;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(180deg, rgb(0 0 0 / 78%), rgb(0 0 0 / 40%) 72%, transparent);
 }
+.brand-lockup { display: grid; gap: 0.45rem; min-width: 12rem; }
+.brand-lockup h1 { margin: 0; font-size: 1.3rem; font-weight: 550; letter-spacing: 0.02em; }
+.location-button {
+  display: grid;
+  justify-items: start;
+  gap: 0.1rem;
+  padding: 0.3rem 0;
+  border: 0;
+  color: #e4e4e7;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.location-button__eyebrow { color: #a5b4fc; font-size: 0.78rem; }
+.top-controls { display: flex; align-items: center; gap: 0.65rem; }
+.toggle-group { display: flex; gap: 0.35rem; }
+.toggle-group button, .about-button, .time-actions button {
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 0.7rem;
+  background: rgb(10 13 21 / 82%);
+  color: #e5e7eb;
+  cursor: pointer;
+}
+.toggle-group button[aria-pressed="true"] { border-color: #93c5fd; color: #dbeafe; background: rgb(30 58 100 / 70%); }
+.toggle-group button:hover, .about-button:hover, .time-actions button:hover { background: #1f2937; }
 
-.app-heading h1 {
+.sky-status, .sky-error, .graphics-message {
+  position: absolute;
+  z-index: 1;
+  right: 1rem;
+  bottom: 7.7rem;
   margin: 0;
-  font-size: clamp(1.25rem, 3vw, 1.75rem);
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.45rem;
+  color: #d1d5db;
+  background: rgb(0 0 0 / 62%);
+  font-size: 0.75rem;
+}
+.sky-error, .graphics-message { right: auto; left: 1rem; color: #fecaca; }
+
+.first-location {
+  position: absolute;
+  z-index: 2;
+  inset: 50% auto auto 50%;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  width: min(30rem, calc(100% - 2rem));
+  padding: 1.4rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 1rem;
+  background: rgb(5 7 13 / 88%);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.first-location p { margin: 0; color: #d1d5db; }
+.primary-button {
+  min-height: 48px;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid #93c5fd;
+  border-radius: 0.75rem;
+  color: #eff6ff;
+  background: #1d4ed8;
+  cursor: pointer;
+}
+.primary-button:hover { background: #1e40af; }
+
+.time-panel {
+  position: absolute;
+  z-index: 2;
+  inset: auto 50% 1rem auto;
+  display: grid;
+  gap: 0.6rem;
+  width: min(58rem, calc(100% - 2rem));
+  padding: 0.8rem 0.95rem;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 0.9rem;
+  background: rgb(3 5 11 / 88%);
+  transform: translateX(50%);
+  backdrop-filter: blur(16px);
+}
+.time-panel__line, .time-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.time-zone-label { color: #d4d4d8; font-size: 0.85rem; }
+.datetime-label, .step-select { display: flex; align-items: center; gap: 0.45rem; color: #a1a1aa; font-size: 0.75rem; }
+.datetime-label input, .step-select select, .location-select-label select {
+  min-height: 40px;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #3f3f46;
+  border-radius: 0.55rem;
+  color: #f4f4f5;
+  background: #111318;
+}
+.time-slider { width: 100%; min-height: 22px; accent-color: #93c5fd; }
+.time-actions { justify-content: center; flex-wrap: wrap; }
+.time-actions button { min-height: 40px; padding: 0.4rem 0.65rem; }
+.step-select select { min-height: 40px; }
+
+.about-dialog, .location-dialog {
+  width: min(44rem, calc(100% - 2rem));
+  max-height: min(84vh, 52rem);
+  padding: 1.35rem;
+  border: 1px solid #3f3f46;
+  border-radius: 1rem;
+  color: #e5e7eb;
+  background: #0c1019;
+  box-shadow: 0 24px 90px rgb(0 0 0 / 65%);
+}
+.location-dialog { width: min(32rem, calc(100% - 2rem)); }
+.about-dialog::backdrop, .location-dialog::backdrop { background: rgb(0 0 0 / 72%); backdrop-filter: blur(4px); }
+.about-dialog__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.about-dialog h2, .location-dialog h2 { margin: 0; font-size: 1.4rem; }
+.about-dialog h3 { margin: 1.4rem 0 0.55rem; font-size: 1.1rem; }
+.about-dialog p, .location-dialog p { color: #cbd5e1; line-height: 1.55; }
+.about-dialog a { color: #93c5fd; text-underline-offset: 0.18em; }
+.about-dialog code { color: #bfdbfe; }
+.credits-list { display: grid; gap: 0.85rem; padding-left: 1.25rem; line-height: 1.5; }
+.icon-button { min-width: 44px; min-height: 44px; border: 0; border-radius: 0.6rem; color: #e5e7eb; background: transparent; font-size: 1.7rem; cursor: pointer; }
+.icon-button:hover { background: #27272a; }
+.location-select-label { display: grid; gap: 0.5rem; margin: 1rem 0; }
+.location-select-label span { color: #cbd5e1; }
+.location-select-label select { width: 100%; min-height: 48px; }
+
+@media (max-width: 760px) {
+  .top-bar { align-items: flex-start; padding: 0.7rem 0.75rem; }
+  .brand-lockup h1 { font-size: 1.1rem; }
+  .location-button { max-width: 12rem; font-size: 0.75rem; }
+  .top-controls { display: grid; justify-items: end; gap: 0.4rem; }
+  .toggle-group { gap: 0.25rem; }
+  .toggle-group button, .about-button { min-height: 44px; padding: 0.4rem 0.5rem; font-size: 0.72rem; }
+  .time-panel { inset-inline: 0.5rem; bottom: 0.5rem; width: auto; padding: 0.65rem; transform: none; }
+  .time-panel__line { align-items: flex-start; flex-direction: column; }
+  .time-actions { justify-content: space-between; gap: 0.3rem; }
+  .time-actions button { flex: 1 1 auto; min-width: 44px; padding-inline: 0.45rem; font-size: 0.75rem; }
+  .step-select { width: 100%; justify-content: space-between; }
+  .step-select select { min-width: 8rem; }
+  .sky-status, .sky-error, .graphics-message { bottom: 9.5rem; }
 }
 
-.graphics-message {
-  max-width: 24rem;
-  margin: 0.75rem 0 0;
-  color: #fca5a5;
-  font-size: 0.9375rem;
-}
-
-@media (max-width: 480px) {
-  .app-heading {
-    inset: 1rem auto auto 1rem;
-  }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
