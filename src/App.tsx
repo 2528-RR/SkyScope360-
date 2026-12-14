@@ -5,8 +5,12 @@ import { CITY_PRESETS, type CityPreset, type SelectedPlace } from './ui/location
 import { strings } from './ui/strings';
 import { formatLocalDateTime, formatTimeZoneOffset, localDateTimeToUtc, localInputValue, shiftLocalDate } from './ui/timeZone';
 import { SkyViewport } from './sky/SkyViewport';
+import type { SkySelection } from './sky/SkyViewport';
 import { resolveTimeZone } from './ui/timeZoneLookup';
 import { MapPicker } from './ui/MapPicker';
+import { getMoonPosition } from './astro/moon';
+import { getPlanetPosition, getSunPosition } from './astro/solarSystem';
+import { getRiseSet } from './astro/riseSet';
 
 function presetFromId(id: string | null): CityPreset | null {
   return CITY_PRESETS.find((preset) => preset.id === id) ?? null;
@@ -38,6 +42,7 @@ export default function App() {
   });
   const [locationDialogOpen, setLocationDialogOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [selection, setSelection] = useState<SkySelection | null>(null);
   const [showLines, setShowLines] = useState(false);
   const [showCompass, setShowCompass] = useState(true);
   const [showGrid, setShowGrid] = useState(false);
@@ -49,6 +54,10 @@ export default function App() {
     if (!selectedCity) return;
     setLocation(selectedCity.observer);
   }, [selectedCity]);
+
+  useEffect(() => {
+    setSelection(null);
+  }, [date, location]);
 
   useEffect(() => {
     if (!playing) return;
@@ -106,7 +115,9 @@ export default function App() {
         showCompass={showCompass}
         showGrid={showGrid}
         onFacingChange={setFacingAzimuthDeg}
+        onObjectSelected={setSelection}
       />
+      {selection && location && selectedCity && <ObjectInfoPanel selection={selection} date={date} location={location} timeZone={selectedCity.timeZone} onClose={() => setSelection(null)} />}
       <header className="top-bar">
         <div className="brand-lockup">
           <h1>{strings.appName}</h1>
@@ -171,6 +182,68 @@ export default function App() {
       <LocationDialog open={locationDialogOpen} onClose={() => setLocationDialogOpen(false)} onSelect={selectCity} />
       <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </main>
+  );
+}
+
+interface ObjectInfoPanelProps {
+  selection: SkySelection;
+  date: Date;
+  location: ObserverLocation;
+  timeZone: string;
+  onClose: () => void;
+}
+
+function ObjectInfoPanel({ selection, date, location, timeZone, onClose }: ObjectInfoPanelProps) {
+  const direction = `${selection.azimuthDeg.toFixed(1)}° ${strings.objectInfo.azimuth} · ${selection.altitudeDeg.toFixed(1)}° ${strings.objectInfo.altitude}`;
+  let title = '';
+  let content = <></>;
+  if (selection.kind === 'star') {
+    const star = selection.star;
+    title = star.properName ?? star.name ?? star.bayerDesignation ?? star.flamsteedDesignation ?? `HR ${star.hrNumber ?? star.id}`;
+    content = <>
+      <p><strong>{strings.objectInfo.magnitude}</strong> {star.magnitude.toFixed(2)}</p>
+      <p><strong>{strings.objectInfo.coordinates}</strong> RA {star.raHours.toFixed(4)} h, Dec {star.decDeg.toFixed(3)}° (J2000)</p>
+      <p><strong>{strings.objectInfo.constellation}</strong> {star.constellationCode}</p>
+    </>;
+  } else if (selection.kind === 'constellation') {
+    title = selection.constellation.name;
+    content = <>
+      <p>{selection.constellation.description}</p>
+      <p><strong>{strings.objectInfo.history}</strong> {selection.constellation.historyNote}</p>
+    </>;
+  } else {
+    title = selection.name;
+    if (selection.name === 'Moon') {
+      const moon = getMoonPosition(date, location);
+      const rise = getRiseSet('Moon', location, date, 'rise');
+      const set = getRiseSet('Moon', location, date, 'set');
+      content = <>
+        <p><strong>{strings.objectInfo.phase}</strong> {strings.objectInfo.phases[moon.phaseName]}</p>
+        <p><strong>{strings.objectInfo.illumination}</strong> {moon.illuminationPercent.toFixed(1)}%</p>
+        <p><strong>{strings.objectInfo.diameter}</strong> {moon.apparentDiameterDeg.toFixed(2)}°</p>
+        <p><strong>{strings.objectInfo.riseSet}</strong> {rise ? formatLocalDateTime(rise, timeZone) : strings.objectInfo.noEvent} / {set ? formatLocalDateTime(set, timeZone) : strings.objectInfo.noEvent}</p>
+      </>;
+    } else if (selection.name === 'Sun') {
+      const sun = getSunPosition(date, location);
+      const rise = getRiseSet('Sun', location, date, 'rise');
+      const set = getRiseSet('Sun', location, date, 'set');
+      content = <>
+        <p><strong>{strings.objectInfo.riseSet}</strong> {rise ? formatLocalDateTime(rise, timeZone) : strings.objectInfo.noEvent} / {set ? formatLocalDateTime(set, timeZone) : strings.objectInfo.noEvent}</p>
+        <p><strong>{strings.objectInfo.twilightStage}</strong> {sun.apparentAltitudeDeg.toFixed(1)}° {strings.objectInfo.altitude}</p>
+      </>;
+    } else {
+      const planet = getPlanetPosition(selection.name, date, location);
+      content = <>
+        <p><strong>{strings.objectInfo.magnitude}</strong> {planet.magnitude?.toFixed(2) ?? strings.objectInfo.unavailable}</p>
+      </>;
+    }
+  }
+  return (
+    <section className="object-info" aria-label={strings.objectInfo.panelLabel} aria-live="polite">
+      <div className="object-info__header"><h2>{title}</h2><button type="button" className="icon-button" aria-label={strings.objectInfo.close} onClick={onClose}>×</button></div>
+      <p><strong>{strings.objectInfo.direction}</strong> {direction}</p>
+      {content}
+    </section>
   );
 }
 

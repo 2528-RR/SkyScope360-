@@ -187,6 +187,24 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 .location-error { color: #fecaca !important; }
 .map-picker-wrap { margin: 0.8rem 0; }
 .map-picker { width: 100%; height: min(42vh, 22rem); min-height: 14rem; border-radius: 0.7rem; overflow: hidden; background: #151922; }
+.object-info {
+  position: absolute;
+  z-index: 3;
+  top: 7.2rem;
+  right: 1rem;
+  width: min(23rem, calc(100% - 2rem));
+  max-height: min(60vh, 36rem);
+  overflow: auto;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 0.9rem;
+  background: rgb(3 5 11 / 90%);
+  backdrop-filter: blur(16px);
+}
+.object-info__header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.object-info h2 { margin: 0; font-size: 1.1rem; }
+.object-info p { margin: 0.55rem 0; color: #d1d5db; font-size: 0.82rem; line-height: 1.5; }
+.object-info p strong { color: #f4f4f5; }
 
 @media (max-width: 760px) {
   .top-bar { align-items: flex-start; padding: 0.7rem 0.75rem; }
@@ -196,6 +214,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
   .toggle-group { gap: 0.25rem; }
   .toggle-group button, .about-button { min-height: 44px; padding: 0.4rem 0.5rem; font-size: 0.72rem; }
   .time-panel { inset-inline: 0.5rem; bottom: 0.5rem; width: auto; padding: 0.65rem; transform: none; }
+  .object-info { top: 7rem; right: 0.5rem; max-height: 42vh; width: min(22rem, calc(100% - 1rem)); }
   .time-panel__line { align-items: flex-start; flex-direction: column; }
   .time-actions { justify-content: space-between; gap: 0.3rem; }
   .time-actions button { flex: 1 1 auto; min-width: 44px; padding-inline: 0.45rem; font-size: 0.75rem; }

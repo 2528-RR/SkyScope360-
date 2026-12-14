@@ -41,6 +41,7 @@ export interface SkyScene {
   milkyGeometry: BufferGeometry;
   equatorialDirections: Float32Array;
   bodies: SkyBodies;
+  constellationNames: Group;
 }
 
 const skyVertexShader = `
@@ -185,9 +186,12 @@ export function createSkyScene(): SkyScene {
 
   const compass = createCompass();
   scene.add(compass);
+  const constellationNames = new Group();
+  constellationNames.name = 'constellation-names';
+  scene.add(constellationNames);
   const bodies = createSkyBodies();
   scene.add(bodies.group);
-  return { scene, camera, stars, constellationLines, milkyWay, compass, skyMaterial, starMaterial, milkyGeometry, equatorialDirections, bodies };
+  return { scene, camera, stars, constellationLines, milkyWay, compass, skyMaterial, starMaterial, milkyGeometry, equatorialDirections, bodies, constellationNames };
 }
 
 export function updateSkyScene(
@@ -251,6 +255,43 @@ export function setConstellationLines(sky: SkyScene, segments: readonly (readonl
   sky.constellationLines.geometry = new BufferGeometry();
   sky.constellationLines.geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
   sky.constellationLines.visible = visible && vertices.length > 0;
+}
+
+export function setConstellationNames(
+  sky: SkyScene,
+  constellations: readonly { abbreviation: string; name: string; mainStarIds: number[] }[],
+  starPositions: ReadonlyMap<number, Vector3>,
+  visible: boolean,
+): void {
+  const labels = new Map(sky.constellationNames.children.map((child) => [child.name, child as Sprite]));
+  for (const constellation of constellations) {
+    let label = labels.get(constellation.abbreviation);
+    if (!label) {
+      label = new Sprite(new SpriteMaterial({ map: textTexture(constellation.name), depthTest: false, transparent: true }));
+      label.name = constellation.abbreviation;
+      label.scale.set(13, 3.3, 1);
+      sky.constellationNames.add(label);
+    }
+    let x = 0;
+    let y = 0;
+    let z = 0;
+    let count = 0;
+    for (const id of constellation.mainStarIds) {
+      const position = starPositions.get(id);
+      if (!position) continue;
+      x += position.x;
+      y += position.y;
+      z += position.z;
+      count += 1;
+    }
+    if (count === 0) {
+      label.visible = false;
+      continue;
+    }
+    const center = new Vector3(x / count, y / count, z / count).normalize();
+    label.position.set(center.x * 96, center.y * 96, center.z * 96);
+    label.visible = visible;
+  }
 }
 
 export function createConstellationPositionMap(stars: readonly SkyStar[], buffers: StarRenderBuffers): Map<number, Vector3> {

@@ -11,3 +11,4 @@
 - **Device performance:** local build and gzip budgets are measured, but the 3-second first-sky and 60/30 FPS goals have not been benchmarked on a mid-range desktop or phone.
 - **Weather:** provider integration, forecast horizon handling, cloud-layer display, error fallback and suitability scoring remain for Phase 8.
 - **End-to-end validation:** Playwright smoke testing and five-city visual comparison reports remain for Phase 9.
+- **Object-selection usability:** star, constellation and solar-system picking is covered by geometry unit tests, but touch selection and visual label placement still need browser/phone review.

@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Raycaster,
   SRGBColorSpace,
   TextureLoader,
+  Vector2,
   WebGLRenderer,
   type Texture,
 } from 'three';
-import { getSunPosition } from '../astro/solarSystem';
+import { getPlanetPosition, getSunPosition, type PlanetName, type SolarSystemBody } from '../astro/solarSystem';
+import { getMoonPosition } from '../astro/moon';
 import type { ObserverLocation } from '../astro/coords';
 import { strings } from '../ui/strings';
 import {
@@ -13,6 +16,7 @@ import {
   createSkyScene,
   setCompassVisible,
   setConstellationLines,
+  setConstellationNames,
   setGridVisible,
   setMilkyWayTexture,
   updateSkyScene,
@@ -21,10 +25,16 @@ import {
 import { loadStarCatalogue, type SkyStar, type StarRenderBuffers } from './starData';
 import { SKY_CONFIG } from './skyConfig';
 import { loadMoonTexture } from './SkyBodies';
+import { directionToHorizontal, pickNearestConstellation, pickNearestStarIndex, type ConstellationPickRecord } from './picking';
 
 interface ConstellationFile {
-  constellations: Array<{ lineSegments: [number, number][] }>;
+  constellations: ConstellationPickRecord[];
 }
+
+export type SkySelection =
+  | { kind: 'star'; star: SkyStar; altitudeDeg: number; azimuthDeg: number }
+  | { kind: 'constellation'; constellation: ConstellationPickRecord; altitudeDeg: number; azimuthDeg: number }
+  | { kind: 'body'; name: SolarSystemBody; altitudeDeg: number; azimuthDeg: number };
 
 interface SkyViewportProps {
   location: ObserverLocation | null;
@@ -34,6 +44,7 @@ interface SkyViewportProps {
   showCompass: boolean;
   showGrid: boolean;
   onFacingChange?: (azimuthDeg: number) => void;
+  onObjectSelected?: (selection: SkySelection | null) => void;
 }
 
 export function SkyViewport({
@@ -44,6 +55,7 @@ export function SkyViewport({
   showCompass,
   showGrid,
   onFacingChange,
+  onObjectSelected,
 }: SkyViewportProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<SkyScene | null>(null);
@@ -51,6 +63,9 @@ export function SkyViewport({
   const starsRef = useRef<SkyStar[] | null>(null);
   const latestBuffersRef = useRef<StarRenderBuffers | null>(null);
   const lineSegmentsRef = useRef<[number, number][] | null>(null);
+  const constellationsRef = useRef<ConstellationPickRecord[] | null>(null);
+  const latestPropsRef = useRef({ location, date, onObjectSelected });
+  latestPropsRef.current = { location, date, onObjectSelected };
   const mapTextureRef = useRef<Texture | null>(null);
   const textureRequestedRef = useRef(false);
   const [starCount, setStarCount] = useState(0);
@@ -82,6 +97,7 @@ export function SkyViewport({
     let velocityPitch = 0;
     let lastPointer = { x: 0, y: 0 };
     let dragging = false;
+    let wasDragged = false;
     const activePointers = new Map<number, { x: number; y: number }>();
     let pinchDistance = 0;
     let disposed = false;
@@ -133,6 +149,7 @@ export function SkyViewport({
       canvas.setPointerCapture(event.pointerId);
       if (activePointers.size === 1) {
         dragging = true;
+        wasDragged = false;
         lastPointer = { x: event.clientX, y: event.clientY };
         cancelAnimationFrame(animationFrame);
       } else if (activePointers.size === 2) {
@@ -156,6 +173,7 @@ export function SkyViewport({
       if (!dragging) return;
       const deltaX = event.clientX - lastPointer.x;
       const deltaY = event.clientY - lastPointer.y;
+      if (Math.abs(deltaX) + Math.abs(deltaY) > 3) wasDragged = true;
       yaw = wrapDegrees(yaw - deltaX * 0.18);
       pitch = clamp(pitch + deltaY * 0.16, -15, 90);
       velocityYaw = -deltaX * 0.18 * 0.13;
@@ -198,6 +216,60 @@ export function SkyViewport({
       onFacingChange?.(yaw);
       render();
     };
+    const onClick = (event: MouseEvent) => {
+      if (wasDragged) {
+        wasDragged = false;
+        return;
+      }
+      const current = latestPropsRef.current;
+      const stars = starsRef.current;
+      const buffers = latestBuffersRef.current;
+      if (!current.location || !stars || !buffers) return;
+      const bounds = canvas.getBoundingClientRect();
+      const pointer = new Vector2(
+        ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
+        -((event.clientY - bounds.top) / bounds.height) * 2 + 1,
+      );
+      const raycaster = new Raycaster();
+      raycaster.setFromCamera(pointer, sky.camera);
+      const bodyMeshes = [sky.bodies.sun, sky.bodies.moon, ...sky.bodies.planets.values()].filter((object) => object.visible);
+      const bodyHit = raycaster.intersectObjects(bodyMeshes, false)[0]?.object;
+      if (bodyHit) {
+        const name = bodyHit.name as SolarSystemBody;
+        const position = name === 'Moon'
+          ? getMoonPosition(current.date, current.location)
+          : name === 'Sun'
+            ? getSunPosition(current.date, current.location)
+            : getPlanetPosition(name as PlanetName, current.date, current.location);
+        current.onObjectSelected?.({ kind: 'body', name, altitudeDeg: position.apparentAltitudeDeg, azimuthDeg: position.azimuthDeg });
+        return;
+      }
+      const angularToleranceDeg = Math.atan(9 / Math.max(1, bounds.height) * 2 * Math.tan(sky.camera.fov * Math.PI / 360)) * 180 / Math.PI;
+      const starIndex = pickNearestStarIndex(buffers.positions, buffers.opacities, raycaster.ray.direction, angularToleranceDeg);
+      const star = starIndex === null ? null : stars[starIndex] ?? null;
+      if (star && starIndex !== null) {
+        const horizontal = directionToHorizontal({
+          x: buffers.positions[starIndex * 3] ?? 0,
+          y: buffers.positions[starIndex * 3 + 1] ?? 0,
+          z: buffers.positions[starIndex * 3 + 2] ?? 0,
+        });
+        current.onObjectSelected?.({ kind: 'star', star, ...horizontal });
+        return;
+      }
+      const constellations = constellationsRef.current;
+      if (!constellations) return;
+      const positions = createConstellationPositionMap(stars, buffers);
+      const constellation = pickNearestConstellation(raycaster.ray.direction, constellations, positions, 2.5);
+      if (!constellation) {
+        current.onObjectSelected?.(null);
+        return;
+      }
+      const mean = constellation.mainStarIds.reduce((sum, id) => {
+        const position = positions.get(id);
+        return position ? { x: sum.x + position.x, y: sum.y + position.y, z: sum.z + position.z } : sum;
+      }, { x: 0, y: 0, z: 0 });
+      current.onObjectSelected?.({ kind: 'constellation', constellation, ...directionToHorizontal(mean) });
+    };
 
     canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
     canvas.addEventListener('pointermove', onPointerMove);
@@ -206,6 +278,7 @@ export function SkyViewport({
     canvas.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('dblclick', onDoubleClick);
     canvas.addEventListener('keydown', onKeyDown);
+    canvas.addEventListener('click', onClick);
 
     void loadStarCatalogue().then(async (stars) => {
       if (disposed) return;
@@ -216,6 +289,7 @@ export function SkyViewport({
         const response = await fetch('/data/constellations.json', { cache: 'force-cache' });
         if (response.ok) {
           const file = await response.json() as ConstellationFile;
+          constellationsRef.current = file.constellations;
           lineSegmentsRef.current = file.constellations.flatMap((constellation) => constellation.lineSegments);
         }
       } catch {
@@ -257,6 +331,7 @@ export function SkyViewport({
       if (lineSegmentsRef.current) {
         const positions = createConstellationPositionMap(stars, buffers);
         setConstellationLines(sky, lineSegmentsRef.current, positions, showConstellationLines);
+        if (constellationsRef.current) setConstellationNames(sky, constellationsRef.current, positions, showConstellationLines);
       }
       render();
     }
@@ -272,6 +347,7 @@ export function SkyViewport({
       canvas.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('dblclick', onDoubleClick);
       canvas.removeEventListener('keydown', onKeyDown);
+      canvas.removeEventListener('click', onClick);
       sky.scene.traverse((object) => {
         const mesh = object as { geometry?: { dispose?: () => void }; material?: unknown };
         mesh.geometry?.dispose?.();
@@ -285,6 +361,7 @@ export function SkyViewport({
       starsRef.current = null;
       latestBuffersRef.current = null;
       lineSegmentsRef.current = null;
+      constellationsRef.current = null;
       mapTextureRef.current = null;
       textureRequestedRef.current = false;
     };
@@ -308,6 +385,7 @@ export function SkyViewport({
     if (lineSegmentsRef.current) {
       const positions = createConstellationPositionMap(stars, buffers);
       setConstellationLines(sky, lineSegmentsRef.current, positions, showConstellationLines);
+      if (constellationsRef.current) setConstellationNames(sky, constellationsRef.current, positions, showConstellationLines);
     } else {
       sky.constellationLines.visible = false;
     }
