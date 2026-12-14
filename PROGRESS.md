@@ -1,11 +1,11 @@
 # Progress
 
 Last updated: 2026-12-14
-Last commit: none
+Last commit: `a288790` — `chore: prepare SkyScope 360 project setup` (local only; push blocked by missing GitHub authentication)
 
 | Phase | Status | Notes |
 |---|---|---|
-| 0 — Project setup | In progress | Instructions, specification, tracking docs, and directory skeleton prepared in local checkout. C1 not yet run. |
+| 0 — Project setup | Done locally | Prompt/spec/tracking documents and repository directory skeleton committed on `phase-0-project-setup`. Remote push remains unverified. |
 | 1 — Scaffold and first deployment | Not started | |
 | 2 — Astronomy core | Not started | |
 | 3 — Data pipeline | Not started | |
@@ -19,8 +19,13 @@ Last commit: none
 | 11 — Publish | Not started | |
 
 ## Exact next action
-Wait for the product owner's response to the launch review, then run Checkpoint C1: verify GitHub push access, hosting login, and an approved test deployment of an empty page. Do not proceed past C1 without written approval.
+Complete Checkpoint C1: configure GitHub CLI authentication (or another Git credential method), verify a push, connect a hosting provider, and perform an approved empty-page test deployment. Wait for written approval before continuing beyond C1.
 
 ## Verification so far
-- Confirmed the supplied repository URL is an empty Git repository when cloned.
+- Cloned `https://github.com/2528-RR/SkyScope360-.git`; Git reported the remote repository is empty.
+- Confirmed local project files are present and the setup commit exists.
+- `node --version`: v24.18.0; `npm --version`: 11.16.0.
+- Git is installed and local author identity is configured.
+- GitHub CLI is not installed; Git push failed because no GitHub credentials are available.
+- Hosting login and test deployment were not run.
 - No application tests exist yet; no application code has been created.
