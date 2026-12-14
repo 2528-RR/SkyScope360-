@@ -13,7 +13,7 @@ This checklist is preparation only. No branch is merged to `main`, no production
 ## Required before C6 approval
 
 - Push stacked branches and confirm GitHub Actions is green on the final branch.
-- Confirm the Git-linked Vercel deployment target is Preview and its state is Ready; check HTTPS and the production headers on that Preview.
+- Confirm the deployment comes from the pushed non-production branch and is a Git-linked Preview; verify Ready state, HTTPS, and response headers.
 - Review the five-city renders against the five requested Stellarium reference screenshots and resolve every mismatch.
 - Check GPS, map, time controls, WebGL fallback, About/privacy, portrait/landscape, and the weather panel on a real phone and desktop.
 - Run Lighthouse against the live Preview: Performance ≥90, Accessibility ≥90, Best Practices ≥90.
