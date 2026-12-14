@@ -1,12 +1,12 @@
 # Progress
 
 Last updated: 2026-12-14
-Last commit: local commits `a288790`, `2a5ed65`, and this C1 status update; none has been pushed.
+Last commit before this update: `bc9490a`.
 
 | Phase | Status | Notes |
 |---|---|---|
-| 0 — Project setup | Done locally | Prompt/spec/tracking documents and directory skeleton committed on `phase-0-project-setup`. |
-| 1 — Scaffold and first deployment | Not started | No app scaffold exists. |
+| 0 — Project setup | In progress | Minimal Vite build prerequisite prepared for C1; it is not the Phase 1 application scaffold. |
+| 1 — Scaffold and first deployment | Not started | No React sky canvas or astronomy modules have been started. |
 | 2 — Astronomy core | Not started | |
 | 3 — Data pipeline | Not started | |
 | 4 — Sky renderer | Not started | |
@@ -19,13 +19,15 @@ Last commit: local commits `a288790`, `2a5ed65`, and this C1 status update; none
 | 11 — Publish | Not started | |
 
 ## Exact next action
-Resolve C1 before app development: configure local GitHub CLI/credential authentication and verify a branch push; then create and verify a preview-only Vercel test deployment. The first deployment API call unexpectedly selected the production target and failed before publication; do not retry without explicitly setting and verifying preview target. Wait for written approval before proceeding past C1.
+Complete C1 only: confirm GitHub CLI authentication in this workspace, push `phase-0-setup`, then wait for the Vercel Git integration preview to reach READY and verify its deployment target is preview before opening the HTTPS URL. Do not push or create `main`; do not start Phase 1 until the product owner approves C1.
 
 ## C1 evidence
-- GitHub connector: authenticated as the repository owner, with admin/push permission on `2528-RR/SkyScope360-`.
-- Local Git push: failed because GitHub credentials were unavailable; GitHub CLI is not installed.
-- Vercel connector: authentication succeeded; a Vercel project named `skyscope360` was created in the connected account.
-- Test deployment `dpl_4jVUwnkPrGN4uM33t74qH9Sb3sdH` was classified as `production` and ended in `ERROR` (`ENOENT`, `vite build` exited 127). It never reached READY; no production page was published. Do not treat its URL as a live deployment.
-- No Vercel preview deployment has been verified. Render workspace and Sites are not needed for this Vercel-based static-site plan.
-- Node.js `v24.18.0`; npm `11.16.0`; Git `2.56.0.windows.4`; GitHub CLI absent.
-- No application tests exist yet; no application code has been created.
+- GitHub connector is authenticated and reports admin/push permission for `2528-RR/SkyScope360-`.
+- The requested CLI check `gh auth status` cannot currently run here: `gh` is not found in this execution environment. No push has been attempted since the user said authentication was set up.
+- Vercel connector is authenticated; project `skyscope360` is linked to `2528-RR/SkyScope360-`.
+- Vercel project settings were updated to Framework Vite, install `npm ci`, build `npm run build`, output `dist`, Node `24.x`.
+- `.nvmrc` specifies `24`.
+- The prior file deployment `dpl_4jVUwnkPrGN4uM33t74qH9Sb3sdH` unexpectedly had target `production`, then failed with `ENOENT` (`vite build` exited 127) before reaching READY. It did not publish a live page.
+- Local `npm ci --no-audit --no-fund`: passed.
+- Local `npm run build`: passed; generated `dist/index.html` (728 bytes).
+- No astronomy or sky-rendering code has been added. No test suite exists yet.
