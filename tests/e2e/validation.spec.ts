@@ -86,3 +86,31 @@ test('captures five requested facing-south city sky renders at 21:00 local', asy
   }
   await page.close();
 });
+
+test('mobile layout keeps controls reachable and gives interactive controls names', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await stubWeather(page);
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64') }));
+  const city = CITY_PRESETS.find((preset) => preset.id === 'hyderabad')!;
+  const instant = localDateTimeToUtc('2026-12-14T21:00', city.timeZone);
+  await page.goto(`http://127.0.0.1:4174/?city=hyderabad&utc=${encodeURIComponent(instant.toISOString())}`);
+  await expect(page.locator('.sky-status')).toContainText('catalogue stars', { timeout: 15_000 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await expect(page.getByRole('button', { name: 'Conditions', exact: true })).toBeVisible();
+  const unnamedButtons = await page.locator('button').evaluateAll((buttons) => buttons.filter((button) => !button.getAttribute('aria-label') && !button.textContent?.trim()).length);
+  expect(unnamedButtons).toBe(0);
+  const shortTargets = await page.locator('button:visible').evaluateAll((buttons) => buttons.filter((button) => button.getBoundingClientRect().height < 44).map((button) => button.textContent?.trim() || button.getAttribute('aria-label')));
+  expect(shortTargets, 'visible mobile buttons should meet the 44-pixel touch target').toEqual([]);
+
+  await page.getByRole('button', { name: 'Conditions' }).tap();
+  await expect(page.getByRole('region', { name: 'Observing conditions' })).toBeVisible();
+  await page.getByRole('button', { name: 'About' }).click();
+  await expect(page.getByRole('dialog', { name: 'About SkyScope 360' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Data and licences' })).toBeVisible();
+  await page.getByRole('button', { name: 'Close About' }).tap();
+  await page.setViewportSize({ width: 780, height: 360 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(780);
+  await expect(page.getByRole('button', { name: 'Conditions', exact: true })).toBeVisible();
+  await context.close();
+});

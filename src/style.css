@@ -65,6 +65,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
   display: grid;
   justify-items: start;
   gap: 0.1rem;
+  min-height: 44px;
   padding: 0.3rem 0;
   border: 0;
   color: #e4e4e7;
@@ -155,7 +156,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 }
 .time-slider { width: 100%; min-height: 22px; accent-color: #93c5fd; }
 .time-actions { justify-content: center; flex-wrap: wrap; }
-.time-actions button { min-height: 40px; padding: 0.4rem 0.65rem; }
+.time-actions button { min-height: 44px; padding: 0.4rem 0.65rem; }
 .step-select select { min-height: 40px; }
 
 .about-dialog, .location-dialog {
@@ -234,7 +235,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
   .weather-panel { top: 7rem; left: 0.5rem; max-height: 45vh; width: min(22rem, calc(100% - 1rem)); }
   .time-panel__line { align-items: flex-start; flex-direction: column; }
   .time-actions { justify-content: space-between; gap: 0.3rem; }
-  .time-actions button { flex: 1 1 auto; min-width: 44px; padding-inline: 0.45rem; font-size: 0.75rem; }
+  .time-actions button { min-height: 44px; flex: 1 1 auto; min-width: 44px; padding-inline: 0.45rem; font-size: 0.75rem; }
   .step-select { width: 100%; justify-content: space-between; }
   .step-select select { min-width: 8rem; }
   .sky-status, .sky-error, .graphics-message { bottom: 9.5rem; }

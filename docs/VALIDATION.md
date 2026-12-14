@@ -10,6 +10,7 @@ Validation date: 2026-12-14. All city render captures use 21:00 local time on 14
 - The Open-Meteo forecast endpoint was fetched live for Hyderabad: HTTP 200, 96 hourly rows, automatic timezone `Asia/Kolkata`, and all seven requested weather fields were present.
 - Total JavaScript bundle: 291,038 bytes gzip / 512,000-byte budget. The initial JavaScript chunk is 249,830 bytes gzip; Leaflet loads when the map opens. Star table: 285,440 / 307,200 bytes.
 - The first-sky target is under 3 seconds on 4G. Playwright first-star timings varied from 1,559 to 3,468 ms across unthrottled local production-preview runs. An emulated 4G profile and a mid-range phone/desktop have not been tested, so the 4G target remains unverified.
+- Phase 10 mobile Playwright checks at 360×780 and 780×360 report no horizontal overflow, verify visible buttons meet 44px targets, and tap the Conditions and About controls with touch input. These are browser emulation checks, not a real-phone verification.
 
 ## Five-city render results
 
