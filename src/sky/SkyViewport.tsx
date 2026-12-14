@@ -20,6 +20,7 @@ import {
 } from './SkyScene';
 import { loadStarCatalogue, type SkyStar, type StarRenderBuffers } from './starData';
 import { SKY_CONFIG } from './skyConfig';
+import { loadMoonTexture } from './SkyBodies';
 
 interface ConstellationFile {
   constellations: Array<{ lineSegments: [number, number][] }>;
@@ -223,6 +224,9 @@ export function SkyViewport({
       renderCurrentFrame();
       if (!textureRequestedRef.current) {
         textureRequestedRef.current = true;
+        void loadMoonTexture(sky.bodies).then(() => {
+          if (!disposed) render();
+        });
         try {
           const texture = await new TextureLoader().loadAsync('/textures/milkyway-4k.webp');
           if (disposed) {

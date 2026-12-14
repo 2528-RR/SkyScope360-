@@ -10,8 +10,8 @@ Current branch: `phase-3-data`, created from `phase-2-astro-core` and stacked on
 | 2 — Astronomy core | Done | 17 tests pass against independent JPL Horizons and USNO data; CI workflow and local quality gate are in place. No rendering code added. |
 | 3 — Data pipeline | Done | Owner approved CC BY-SA 4.0 publication terms at C2 and confirmed manually pushed branches. |
 | 4 — Sky renderer | Done locally | Coordinate orientation test preceded renderer; renderer, star field, sky dome, ground, compass, altitude grid, Milky Way, controls, city/time UI, and About/licence panel implemented. Local quality gates pass. Visual match awaits owner screenshots. |
-| 5 — Moon, Sun, planets | In progress | Stack on phase-4-sky-renderer. |
-| 6 — Location and time | Not started | |
+| 5 — Moon, Sun, planets | Done locally | Ephemeris-driven Sun, Moon and planet scene objects with topocentric positions, Moon angular size, NASA texture loading and Sun-directed phase shading. Local gates pass; supplied Moon reference screenshots are absent. |
+| 6 — Location and time | Not started | GPS, interactive map, manual coordinates and timezone lookup remain. |
 | 7 — Constellations and info panels | Not started | |
 | 8 — Weather and conditions | Not started | |
 | 9 — Full validation | Not started | |
@@ -51,3 +51,14 @@ pm run test (31 tests),
 pm run build, and 
 pm run check:budget pass. Current gzip JavaScript is 234,967 / 512,000 bytes; star table 285,440 / 307,200 bytes.
 - docs/reference-screenshots is absent, so no Stellarium visual comparison is claimed.
+
+## Phase 5 local evidence
+- Branch phase-5-moon is stacked on phase-4-sky-renderer.
+- Sun, Moon, Mercury, Venus, Mars, Jupiter and Saturn are placed using the astronomy core. The Moon sphere uses computed apparent diameter and a directional sunlight source based on the same scene coordinates; its texture is loaded lazily and can fall back without the texture.
+- Added geometry tests for due north, east, zenith and angular sizing. 
+pm run typecheck, 
+pm run lint, 
+pm run test (33 tests), 
+pm run build, and 
+pm run check:budget pass. JavaScript gzip is 237,981 / 512,000 bytes.
+- Phase 5 visual comparison remains unverified because docs/reference-screenshots is missing.

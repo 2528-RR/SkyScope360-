@@ -27,6 +27,7 @@ import { horVectorToSceneVector, horizontalToVector, type ObserverLocation } fro
 import { toAstroTime } from '../astro/time';
 import { createStarRenderBuffers, type SkyStar, type StarRenderBuffers } from './starData';
 import { SKY_CONFIG } from './skyConfig';
+import { createSkyBodies, updateSkyBodies, type SkyBodies } from './SkyBodies';
 
 export interface SkyScene {
   scene: Scene;
@@ -39,6 +40,7 @@ export interface SkyScene {
   starMaterial: ShaderMaterial;
   milkyGeometry: BufferGeometry;
   equatorialDirections: Float32Array;
+  bodies: SkyBodies;
 }
 
 const skyVertexShader = `
@@ -183,7 +185,9 @@ export function createSkyScene(): SkyScene {
 
   const compass = createCompass();
   scene.add(compass);
-  return { scene, camera, stars, constellationLines, milkyWay, compass, skyMaterial, starMaterial, milkyGeometry, equatorialDirections };
+  const bodies = createSkyBodies();
+  scene.add(bodies.group);
+  return { scene, camera, stars, constellationLines, milkyWay, compass, skyMaterial, starMaterial, milkyGeometry, equatorialDirections, bodies };
 }
 
 export function updateSkyScene(
@@ -197,6 +201,7 @@ export function updateSkyScene(
   moonAltitudeDeg = -90,
 ): StarRenderBuffers {
   const buffers = createStarRenderBuffers(stars, date, observer, sunAltitudeDeg, moonIllumination, moonAltitudeDeg);
+  updateSkyBodies(sky.bodies, date, observer);
   const geometry = sky.stars.geometry;
   geometry.setAttribute('position', new BufferAttribute(buffers.positions, 3));
   geometry.setAttribute('aColor', new BufferAttribute(buffers.colors, 3));
