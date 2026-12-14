@@ -1,7 +1,7 @@
 # Progress
 
 Last updated: 2026-12-14
-Last local commit: `2247a53` — `chore: add minimal Vite preview build setup`.
+Latest local commits: `2247a53` — Vite preview build setup; `634b40d` — C1 status and risk update.
 
 | Phase | Status | Notes |
 |---|---|---|
