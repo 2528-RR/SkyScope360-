@@ -1,0 +1,990 @@
+{
+  "schemaVersion": 1,
+  "retrievedAt": "2026-12-14",
+  "sources": [
+    {
+      "name": "U.S. Naval Observatory Astronomical Applications Department",
+      "use": "Topocentric Sirius zenith distance and azimuth at the specified UT1 instant.",
+      "method": "Topocentric positions of major Solar System bodies and bright stars, DE405",
+      "endpoint": "https://aa.usno.navy.mil/calculated/positions/topocentric"
+    },
+    {
+      "name": "U.S. Naval Observatory Astronomical Applications Department",
+      "use": "Local sunrise/sunset, moonrise/moonset, phase name, and illuminated fraction.",
+      "method": "Complete Sun and Moon Data for One Day",
+      "endpoint": "https://aa.usno.navy.mil/api/rstt/oneday"
+    },
+    {
+      "name": "NASA/JPL Solar System Dynamics Group",
+      "use": "Topocentric airless apparent Moon and Jupiter azimuth, elevation, and visual magnitude.",
+      "method": "Horizons Observer Ephemeris, DE441",
+      "endpoint": "https://ssd.jpl.nasa.gov/api/horizons.api"
+    },
+    {
+      "name": "SIMBAD Astronomical Database, Hipparcos New Reduction (2020yCat.1350....0G)",
+      "method": "Barnard Star proper motion components; pm-ra is mu-alpha*cos(dec), in mas/year.",
+      "endpoint": "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Barnard%27s+Star"
+    },
+    {
+      "use": "March equinox instant for the equatorial-noon validation case.",
+      "method": "Earth seasons",
+      "endpoint": "https://aa.usno.navy.mil/api/seasons?year=2026",
+      "name": "U.S. Naval Observatory Astronomical Applications Department"
+    }
+  ],
+  "cities": [
+    {
+      "name": "Hyderabad",
+      "latitude": 17.385,
+      "utcOffset": 5.5,
+      "longitude": 78.4867
+    },
+    {
+      "name": "Sydney",
+      "latitude": -33.8688,
+      "utcOffset": 11,
+      "longitude": 151.2093
+    },
+    {
+      "name": "Reykjavik",
+      "latitude": 64.1466,
+      "utcOffset": 0,
+      "longitude": -21.9426
+    },
+    {
+      "name": "Quito",
+      "latitude": -0.1807,
+      "utcOffset": -5,
+      "longitude": -78.4678
+    },
+    {
+      "name": "New York",
+      "latitude": 40.7128,
+      "utcOffset": -5,
+      "longitude": -74.006
+    }
+  ],
+  "starCatalogInputs": [
+    {
+      "pmRaCosDecMasPerYear": -546.01,
+      "raHours": 6.752477022222222,
+      "magnitude": -1.46,
+      "pmDecMasPerYear": -1223.07,
+      "name": "Sirius",
+      "decDeg": -16.71611586111111,
+      "reference": "SIMBAD ICRS J2000, 2007A&A...474..653V."
+    },
+    {
+      "decDeg": 89.26410897222222,
+      "magnitude": 1.98,
+      "pmRaCosDecMasPerYear": 44.48,
+      "reference": "SIMBAD ICRS J2000, 2007A&A...474..653V.",
+      "pmDecMasPerYear": -11.85,
+      "raHours": 2.5303040444444442,
+      "name": "Polaris"
+    }
+  ],
+  "snapshots": [
+    {
+      "city": "Hyderabad",
+      "observer": {
+        "latitudeDeg": 17.385,
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": 5.5,
+      "observation": {
+        "name": "shortly after sunset",
+        "localTime": "2026-12-15T18:44:00",
+        "utc": "2026-12-15T13:14:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": -14.535277777777779,
+          "azimuthDeg": 103.347,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": 53.129249,
+          "azimuthDeg": 225.595087,
+          "visualMagnitude": -9.284,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": -46.182967,
+          "azimuthDeg": 47.553597,
+          "visualMagnitude": -2.295,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "Hyderabad",
+      "observer": {
+        "latitudeDeg": 17.385,
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": 5.5,
+      "observation": {
+        "name": "local midnight",
+        "localTime": "2026-12-15T00:00:00",
+        "utc": "2026-12-14T18:30:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": 49.47983333333333,
+          "azimuthDeg": 146.22233333333332,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": -25.647507,
+          "azimuthDeg": 263.428162,
+          "visualMagnitude": -8.78,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": 22.633154,
+          "azimuthDeg": 82.480515,
+          "visualMagnitude": -2.289,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "Hyderabad",
+      "observer": {
+        "latitudeDeg": 17.385,
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": 5.5,
+      "observation": {
+        "name": "just before dawn",
+        "localTime": "2026-12-15T05:38:00",
+        "utc": "2026-12-15T00:08:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": 19.56363888888889,
+          "azimuthDeg": 244.41769444444444,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": -75.228429,
+          "azimuthDeg": 70.033553,
+          "visualMagnitude": -8.95,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": 75.323712,
+          "azimuthDeg": 255.933395,
+          "visualMagnitude": -2.291,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "Sydney",
+      "observer": {
+        "latitudeDeg": -33.8688,
+        "heightMeters": 0,
+        "longitudeDeg": 151.2093
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": 11,
+      "observation": {
+        "name": "shortly after sunset",
+        "localTime": "2026-12-15T21:02:00",
+        "utc": "2026-12-15T10:02:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": 20.83311111111111,
+          "azimuthDeg": 96.66291666666667,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": 36.3879,
+          "azimuthDeg": 284.805162,
+          "visualMagnitude": -9.208,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": -35.249959,
+          "azimuthDeg": 97.739323,
+          "visualMagnitude": -2.294,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "Sydney",
+      "observer": {
+        "latitudeDeg": -33.8688,
+        "heightMeters": 0,
+        "longitudeDeg": 151.2093
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": 11,
+      "observation": {
+        "name": "local midnight",
+        "localTime": "2026-12-15T00:00:00",
+        "utc": "2026-12-14T13:00:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": 56.47816666666667,
+          "azimuthDeg": 67.38047222222221,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": -4.96421,
+          "azimuthDeg": 249.99396,
+          "visualMagnitude": -8.67,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": 0.60114,
+          "azimuthDeg": 73.480346,
+          "visualMagnitude": -2.288,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "Sydney",
+      "observer": {
+        "latitudeDeg": -33.8688,
+        "heightMeters": 0,
+        "longitudeDeg": 151.2093
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": 11,
+      "observation": {
+        "name": "just before dawn",
+        "localTime": "2026-12-15T04:38:00",
+        "utc": "2026-12-14T17:38:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": 52.29805555555555,
+          "azimuthDeg": 287.49975,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": -43.077585,
+          "azimuthDeg": 190.064271,
+          "visualMagnitude": -8.8,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": 41.787265,
+          "azimuthDeg": 13.649899,
+          "visualMagnitude": -2.289,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "Reykjavik",
+      "observer": {
+        "latitudeDeg": 64.1466,
+        "heightMeters": 0,
+        "longitudeDeg": -21.9426
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": 0,
+      "observation": {
+        "name": "shortly after sunset",
+        "localTime": "2026-12-15T16:29:00",
+        "utc": "2026-12-15T16:29:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": -38.893027777777775,
+          "azimuthDeg": 35.36227777777778,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": 13.845722,
+          "azimuthDeg": 151.604543,
+          "visualMagnitude": -9.354,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": -11.056544,
+          "azimuthDeg": 340.300378,
+          "visualMagnitude": -2.296,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "Reykjavik",
+      "observer": {
+        "latitudeDeg": 64.1466,
+        "heightMeters": 0,
+        "longitudeDeg": -21.9426
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": 0,
+      "observation": {
+        "name": "local midnight",
+        "localTime": "2026-12-15T00:00:00",
+        "utc": "2026-12-15T00:00:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": 3.5033888888888924,
+          "azimuthDeg": 142.05269444444446,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": -12.386122,
+          "azimuthDeg": 266.595595,
+          "visualMagnitude": -8.931,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": 12.91252,
+          "azimuthDeg": 86.064548,
+          "visualMagnitude": -2.291,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "Reykjavik",
+      "observer": {
+        "latitudeDeg": 64.1466,
+        "heightMeters": 0,
+        "longitudeDeg": -21.9426
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": 0,
+      "observation": {
+        "name": "just before dawn",
+        "localTime": "2026-12-15T10:16:00",
+        "utc": "2026-12-15T10:16:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": -25.653166666666678,
+          "azimuthDeg": 284.94155555555557,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": -21.557914,
+          "azimuthDeg": 68.124385,
+          "visualMagnitude": -9.201,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": 22.065844,
+          "azimuthDeg": 254.535733,
+          "visualMagnitude": -2.294,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "Quito",
+      "observer": {
+        "latitudeDeg": -0.1807,
+        "heightMeters": 0,
+        "longitudeDeg": -78.4678
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": -5,
+      "observation": {
+        "name": "shortly after sunset",
+        "localTime": "2026-12-15T19:13:00",
+        "utc": "2026-12-16T00:13:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": -2.003249999999994,
+          "azimuthDeg": 106.76991666666666,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": 60.393004,
+          "azimuthDeg": 257.127345,
+          "visualMagnitude": -9.533,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": -48.334941,
+          "azimuthDeg": 69.938674,
+          "visualMagnitude": -2.298,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "Quito",
+      "observer": {
+        "latitudeDeg": -0.1807,
+        "heightMeters": 0,
+        "longitudeDeg": -78.4678
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": -5,
+      "observation": {
+        "name": "local midnight",
+        "localTime": "2026-12-15T00:00:00",
+        "utc": "2026-12-15T05:00:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": 63.347638888888895,
+          "azimuthDeg": 129.51558333333332,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": -18.873901,
+          "azimuthDeg": 258.647213,
+          "visualMagnitude": -9.04,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": 20.243491,
+          "azimuthDeg": 75.722082,
+          "visualMagnitude": -2.292,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "Quito",
+      "observer": {
+        "latitudeDeg": -0.1807,
+        "heightMeters": 0,
+        "longitudeDeg": -78.4678
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": -5,
+      "observation": {
+        "name": "just before dawn",
+        "localTime": "2026-12-15T05:05:00",
+        "utc": "2026-12-15T10:05:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": 33.12005555555555,
+          "azimuthDeg": 249.99502777777778,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": -80.060076,
+          "azimuthDeg": 165.909397,
+          "visualMagnitude": -9.178,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": 74.670242,
+          "azimuthDeg": 331.971661,
+          "visualMagnitude": -2.294,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "New York",
+      "observer": {
+        "latitudeDeg": 40.7128,
+        "heightMeters": 0,
+        "longitudeDeg": -74.006
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": -5,
+      "observation": {
+        "name": "shortly after sunset",
+        "localTime": "2026-12-15T17:29:00",
+        "utc": "2026-12-15T22:29:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": -28.7115,
+          "azimuthDeg": 87.83555555555554,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": 41.27647,
+          "azimuthDeg": 190.353475,
+          "visualMagnitude": -9.492,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": -33.366497,
+          "azimuthDeg": 21.470822,
+          "visualMagnitude": -2.298,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "New York",
+      "observer": {
+        "latitudeDeg": 40.7128,
+        "heightMeters": 0,
+        "longitudeDeg": -74.006
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": -5,
+      "observation": {
+        "name": "local midnight",
+        "localTime": "2026-12-15T00:00:00",
+        "utc": "2026-12-15T05:00:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": 30.471333333333334,
+          "azimuthDeg": 161.35494444444444,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": -25.065039,
+          "azimuthDeg": 276.778604,
+          "visualMagnitude": -9.037,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": 27.765799,
+          "azimuthDeg": 96.29746,
+          "visualMagnitude": -2.292,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    },
+    {
+      "city": "New York",
+      "observer": {
+        "latitudeDeg": 40.7128,
+        "heightMeters": 0,
+        "longitudeDeg": -74.006
+      },
+      "localDate": "2026-12-15",
+      "utcOffsetHours": -5,
+      "observation": {
+        "name": "just before dawn",
+        "localTime": "2026-12-15T06:13:00",
+        "utc": "2026-12-15T11:13:00Z",
+        "star": {
+          "name": "Sirius",
+          "altitudeDeg": -1.2629166666666691,
+          "azimuthDeg": 248.81422222222224,
+          "convention": "USNO topocentric zenith distance and azimuth; geometric altitude is 90° minus zenith distance."
+        },
+        "moon": {
+          "name": "Moon",
+          "altitudeDeg": -52.932842,
+          "azimuthDeg": 40.064938,
+          "visualMagnitude": -9.21,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "planet": {
+          "name": "Jupiter",
+          "altitudeDeg": 52.781556,
+          "azimuthDeg": 230.907709,
+          "visualMagnitude": -2.294,
+          "convention": "JPL Horizons topocentric airless apparent center."
+        },
+        "usnoMoonPhase": null,
+        "usnoMoonIlluminationPercent": null
+      }
+    }
+  ],
+  "moonDates": [
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-03T12:00:00",
+      "moonsetLocal": "06:36",
+      "moonriseLocal": "17:53",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Full Moon",
+      "date": "2026-01-03",
+      "illuminationPercent": 100.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-05T12:00:00",
+      "moonsetLocal": "08:28",
+      "moonriseLocal": "20:04",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waning Gibbous",
+      "date": "2026-01-05",
+      "illuminationPercent": 95.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-09T12:00:00",
+      "moonsetLocal": "11:04",
+      "moonriseLocal": "23:37",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waning Gibbous",
+      "date": "2026-01-09",
+      "illuminationPercent": 64.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-12T12:00:00",
+      "moonsetLocal": "12:49",
+      "moonriseLocal": "01:16",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waning Crescent",
+      "date": "2026-01-12",
+      "illuminationPercent": 35.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-18T12:00:00",
+      "moonsetLocal": "17:40",
+      "moonriseLocal": "06:26",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "New Moon",
+      "date": "2026-01-18",
+      "illuminationPercent": 0.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-21T12:00:00",
+      "moonsetLocal": "20:24",
+      "moonriseLocal": "08:33",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waxing Crescent",
+      "date": "2026-01-21",
+      "illuminationPercent": 6.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-25T12:00:00",
+      "moonsetLocal": null,
+      "moonriseLocal": "11:02",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waxing Crescent",
+      "date": "2026-01-25",
+      "illuminationPercent": 40.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-29T12:00:00",
+      "moonsetLocal": "03:13",
+      "moonriseLocal": "14:26",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waxing Gibbous",
+      "date": "2026-01-29",
+      "illuminationPercent": 83.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-02-01T12:00:00",
+      "moonsetLocal": "06:15",
+      "moonriseLocal": "17:43",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waxing Gibbous",
+      "date": "2026-02-01",
+      "illuminationPercent": 99.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-02-04T12:00:00",
+      "moonsetLocal": "08:24",
+      "moonriseLocal": "20:35",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waning Gibbous",
+      "date": "2026-02-04",
+      "illuminationPercent": 93.0
+    }
+  ],
+  "dailyEvents": [
+    {
+      "moonsetLocal": "22:59",
+      "utcOffsetHours": 5.5,
+      "moonriseLocal": "11:03",
+      "date": "2026-12-15",
+      "observer": {
+        "latitudeDeg": 17.385,
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867
+      },
+      "city": "Hyderabad",
+      "sunriseLocal": "06:38",
+      "sunsetLocal": "17:44"
+    },
+    {
+      "moonsetLocal": null,
+      "utcOffsetHours": 11,
+      "moonriseLocal": "10:47",
+      "date": "2026-12-15",
+      "observer": {
+        "latitudeDeg": -33.8688,
+        "heightMeters": 0,
+        "longitudeDeg": 151.2093
+      },
+      "city": "Sydney",
+      "sunriseLocal": "05:38",
+      "sunsetLocal": "20:02"
+    },
+    {
+      "moonsetLocal": "23:36",
+      "utcOffsetHours": 0,
+      "moonriseLocal": "13:31",
+      "date": "2026-12-15",
+      "observer": {
+        "latitudeDeg": 64.1466,
+        "heightMeters": 0,
+        "longitudeDeg": -21.9426
+      },
+      "city": "Reykjavik",
+      "sunriseLocal": "11:16",
+      "sunsetLocal": "15:29"
+    },
+    {
+      "moonsetLocal": "23:26",
+      "utcOffsetHours": -5,
+      "moonriseLocal": "11:05",
+      "date": "2026-12-15",
+      "observer": {
+        "latitudeDeg": -0.1807,
+        "heightMeters": 0,
+        "longitudeDeg": -78.4678
+      },
+      "city": "Quito",
+      "sunriseLocal": "06:05",
+      "sunsetLocal": "18:13"
+    },
+    {
+      "moonsetLocal": "22:47",
+      "utcOffsetHours": -5,
+      "moonriseLocal": "11:17",
+      "date": "2026-12-15",
+      "observer": {
+        "latitudeDeg": 40.7128,
+        "heightMeters": 0,
+        "longitudeDeg": -74.006
+      },
+      "city": "New York",
+      "sunriseLocal": "07:13",
+      "sunsetLocal": "16:29"
+    },
+    {
+      "observer": {
+        "latitudeDeg": 89.9,
+        "heightMeters": 0,
+        "longitudeDeg": 0
+      },
+      "sunsetLocal": null,
+      "date": "2026-06-21",
+      "sunNote": "[{\"phen\":\"Object continuously above the Horizon\",\"time\":null},{\"phen\":\"Object continuously above the Twilight Limit\",\"time\":null},{\"phen\":\"Lower Transit\",\"time\":\"00:02\"},{\"phen\":\"Upper Transit\",\"time\":\"12:02\"}]",
+      "city": "North Pole",
+      "utcOffsetHours": 0,
+      "sunriseLocal": null
+    }
+  ],
+  "polarisDeclinationDeg": 89.38065,
+  "barnardsStarProperMotionMasPerYear": {
+    "totalArcsecPerYear": 10.393348518010786,
+    "pmDec": 10362.394,
+    "pmRaCosDec": -801.551
+  },
+  "primaryPhases": [
+    {
+      "phase": "Full Moon",
+      "utc": "2026-01-03T10:03:00Z"
+    },
+    {
+      "phase": "Last Quarter",
+      "utc": "2026-01-10T15:48:00Z"
+    },
+    {
+      "phase": "New Moon",
+      "utc": "2026-01-18T19:52:00Z"
+    },
+    {
+      "phase": "First Quarter",
+      "utc": "2026-01-26T04:47:00Z"
+    }
+  ],
+  "marchEquinoxUtc": "2026-03-20T14:46:00Z",
+  "phaseNameSamples": [
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-05T12:00:00",
+      "moonsetLocal": "08:28",
+      "moonriseLocal": "20:04",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waning Gibbous",
+      "date": "2026-01-05",
+      "illuminationPercent": 95.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-09T12:00:00",
+      "moonsetLocal": "11:04",
+      "moonriseLocal": "23:37",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waning Gibbous",
+      "date": "2026-01-09",
+      "illuminationPercent": 64.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-12T12:00:00",
+      "moonsetLocal": "12:49",
+      "moonriseLocal": "01:16",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waning Crescent",
+      "date": "2026-01-12",
+      "illuminationPercent": 35.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-21T12:00:00",
+      "moonsetLocal": "20:24",
+      "moonriseLocal": "08:33",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waxing Crescent",
+      "date": "2026-01-21",
+      "illuminationPercent": 6.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-25T12:00:00",
+      "moonsetLocal": null,
+      "moonriseLocal": "11:02",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waxing Crescent",
+      "date": "2026-01-25",
+      "illuminationPercent": 40.0
+    },
+    {
+      "utcOffsetHours": 5.5,
+      "calculationLocalTime": "2026-01-29T12:00:00",
+      "moonsetLocal": "03:13",
+      "moonriseLocal": "14:26",
+      "observer": {
+        "heightMeters": 0,
+        "longitudeDeg": 78.4867,
+        "latitudeDeg": 17.385
+      },
+      "phase": "Waxing Gibbous",
+      "date": "2026-01-29",
+      "illuminationPercent": 83.0
+    }
+  ],
+  "barnardsStarCatalogInput": {
+    "raHours": 17.96347179724125,
+    "reference": "SIMBAD ICRS J2000, Hipparcos New Reduction, 2020yCat.1350....0G.",
+    "decDeg": 4.693364966576667,
+    "pmRaCosDecMasPerYear": -801.551,
+    "pmDecMasPerYear": 10362.394,
+    "name": "Barnard's Star"
+  }
+}
