@@ -13,6 +13,7 @@
     "test:e2e": "npm run build && playwright test",
     "data:build": "node scripts/build-star-data.ts",
     "textures:build": "node scripts/build-textures.ts",
+    "social-card:build": "node scripts/build-social-card.mjs",
     "check:budget": "node scripts/check-build-size.mjs"
   },
   "devDependencies": {

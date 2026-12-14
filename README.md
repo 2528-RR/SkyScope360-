@@ -3,7 +3,7 @@
 SkyScope 360 is a browser-based simulation of the sky for a chosen place and time. Its detailed scope, coordinate conventions, data rules, validation requirements, and deployment process are in [SPEC.md](SPEC.md), [MASTER_PROMPT.md](MASTER_PROMPT.md), and [AUTONOMOUS_RUN.md](AUTONOMOUS_RUN.md).
 
 ## Current phase
-Phases 0–6 are implemented locally on stacked branches. The app renders a star field with the Sun, Moon, planets, Milky Way and compass; it supports five test-city presets, GPS, a map picker, manual coordinates, and local-time controls. Phases 7–9 remain before checkpoint C5. The current sky has not been visually validated against the missing reference screenshots.
+Phases 0–10 are implemented locally on stacked branches. The app renders the star field, Sun, Moon, planets, Milky Way, compass, object details and weather estimates; it supports five test-city presets, GPS, a map picker, manual coordinates, and local-time controls. The current sky has not been visually validated against the missing Stellarium reference screenshots. Real-phone and Lighthouse verification still require a pushed Preview deployment.
 
 ## Local development
 
@@ -20,8 +20,10 @@ npm run dev
 npm run typecheck
 npm run lint
 npm run test
+npm run test:e2e
 npm run data:build
 npm run textures:build
+npm run social-card:build
 npm run build
 npm run check:budget
 npm audit --omit=dev
@@ -33,7 +35,9 @@ Location selection uses Leaflet and OpenStreetMap raster tiles. The map shows re
 
 ## Deployment
 
-The `skyscope360` Vercel project is linked to this GitHub repository. Feature branches create preview deployments; production deployment remains gated by checkpoint C6. The Vercel build is configured to run `npm ci`, `npm run build`, and publish `dist` with Node 24.x. Do not merge to `main` or deploy directly through the Vercel API without written approval.
+The `skyscope360` Vercel project is connected to this GitHub repository. Feature branches create Preview deployments; production deployment remains gated by checkpoint C6. The Vercel build is configured to run `npm ci`, `npm run build`, and publish `dist` with Node 24.x. `vercel.json` defines the content security policy, security headers, and data/texture cache policy. Do not merge to `main` or deploy directly through the Vercel API without written approval.
+
+Before C6 approval, complete the phone, Lighthouse, live-header, GitHub Actions, and Stellarium comparison checks in [the release checklist](docs/RELEASE_CHECKLIST.md). No production deployment or `v1.0.0` tag has been made.
 
 ## Data and licences
 

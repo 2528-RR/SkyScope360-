@@ -1,7 +1,7 @@
 # Progress
 
 Last updated: 2026-12-14
-Current branch: `phase-10-polish`, stacked on `phase-9-validation` through `phase-3-data`. The owner manually pushes feature branches. No branch has been merged to `main`; no production deployment is authorized.
+Current branch: `phase-11-publish`, stacked on `phase-10-polish`, `phase-9-validation`, and earlier feature branches. The owner manually pushes feature branches. No branch has been merged to `main`; no production deployment is authorized.
 
 | Phase | Status | Notes |
 |---|---|---|
@@ -16,11 +16,11 @@ Current branch: `phase-10-polish`, stacked on `phase-9-validation` through `phas
 | 8 — Weather and conditions | Done locally | Open-Meteo free non-commercial endpoint integration, CC BY 4.0 attribution, cloud layers, visibility/humidity/temperature, Moon/twilight-adjusted estimate and best local-night window. Local gates passed at phase completion: 46 tests and 290,137 gzip JS bytes. Live endpoint later verified with HTTP 200. |
 | 9 — Full validation | Done locally | Five-city computed sky table and 21:00 south-facing screenshots, Playwright built-site smoke test and CI browser gate. 50 Vitest tests pass. Live Open-Meteo request returned HTTP 200. First star status varied 1,559–3,468 ms on local preview; 4G/device timing remains unverified. Stellarium comparisons await owner screenshots. C5 stop. |
 | 10 — Polish, mobile, accessibility | Done locally | 44px touch targets fixed; Playwright checks portrait/landscape overflow, reduced-motion context, named controls, touch Conditions and About panels. Real-phone and Lighthouse checks remain pending a reachable Preview URL. |
-| 11 — Publish | Not started | Production release requires C6 written approval. |
+| 11 — Publish | Prepared locally | Vercel headers/CSP, cache policy, page metadata, favicon, social-card generator and release checklist prepared. Production remains untouched. Stop at C6; remote Preview, real-phone and Lighthouse verification are pending branch publication. |
 
 ## Exact next action
 
-Phase 10 local work is committed on `phase-10-polish`. Continue Phase 11 release preparation on a stacked branch, then stop at C6 before the first production release. Do not merge to `main` or deploy to production without written approval.
+Phase 11 preparation is complete locally on `phase-11-publish`. Stop at C6 before any merge to `main`, production deployment, production alias, or release tag. Obtain written owner approval only after the pending Preview, phone, Lighthouse and visual reference checks are complete.
 
 ## C1 and C2
 
