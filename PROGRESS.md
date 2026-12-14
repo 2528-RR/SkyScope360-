@@ -1,7 +1,7 @@
 # Progress
 
 Last updated: 2026-12-14
-Current branch: `phase-7-identification`, stacked on `phase-6-location-time`, `phase-5-moon`, `phase-4-sky-renderer`, and `phase-3-data`. The owner manually pushes feature branches. No branch has been merged to `main`; no production deployment is authorized.
+Current branch: `phase-8-weather`, stacked on `phase-7-identification` through `phase-3-data`. The owner manually pushes feature branches. No branch has been merged to `main`; no production deployment is authorized.
 
 | Phase | Status | Notes |
 |---|---|---|
@@ -13,14 +13,14 @@ Current branch: `phase-7-identification`, stacked on `phase-6-location-time`, `p
 | 5 — Moon, Sun and planets | Done locally | Astronomy Engine positions, Moon size and directional phase lighting, planet and Sun scene objects. 33 tests at completion. Visual reference screenshots are missing. |
 | 6 — Location and time | Done locally | Five presets, GPS, map, manual coordinates, IANA timezone lookup, UTC-backed date/time controls and DST-aware day stepping. Owner approved privacy disclosure. 36 tests at completion. |
 | 7 — Constellations and info panels | Done locally | Point/line picking selects stars and constellations. Body picking selects Sun, Moon and planets; details show object data and lunar/Solar rise/set. 38 tests at completion. |
-| 8 — Weather and conditions | Not started | |
-| 9 — Full validation | Not started | Stop at C5 after completion. |
+| 8 — Weather and conditions | Done locally | Open-Meteo free non-commercial endpoint integration, CC BY 4.0 attribution, cloud layers, visibility/humidity/temperature, Moon/twilight-adjusted estimate and best local-night window. Local gates pass: 46 tests, 290,137 gzip JS bytes. Live endpoint check blocked by workspace DNS (`ENOTFOUND`). |
+| 9 — Full validation | In progress | Five-city evening table, comparison render artifacts, Playwright smoke coverage and final local gate. Stop at C5 after completion. |
 | 10 — Polish, mobile, accessibility | Not started | C5 is the agreed stop, so do not begin Phase 10 before approval. |
 | 11 — Publish | Not started | Production release requires C6 written approval. |
 
 ## Exact next action
 
-Continue on stacked branches `phase-8-weather` and `phase-9-validation`. After Phase 9, stop at C5. Do not merge to `main` or deploy to production.
+Complete Phase 9 on stacked branch `phase-9-validation`, then stop at C5. Do not merge to `main` or deploy to production.
 
 ## C1 and C2
 
@@ -35,4 +35,5 @@ Continue on stacked branches `phase-8-weather` and `phase-9-validation`. After P
 - Phase 5 commit `e698384` adds ephemeris-driven Sun/Moon/planet scene objects and phase lighting.
 - Phase 6 commits `3244d00` and `c4386b1` add location controls, IANA time zones, DST-aware day stepping, Leaflet/OpenStreetMap map picker, privacy statement and credits.
 - Phase 7 is implemented on `phase-7-identification`; not yet committed. Five quality gates pass: typecheck, lint, unit tests (38), build, and bundle/data budget. JavaScript gzip 286,855 / 512,000 bytes; star table 285,440 / 307,200 bytes.
+- Phase 8 five local quality gates pass: typecheck, lint, unit tests (46), build, and bundle/data budget. JavaScript gzip 290,137 / 512,000 bytes; star table 285,440 / 307,200 bytes. The live Open-Meteo endpoint could not be reached because DNS/network access is unavailable in the workspace.
 - `docs/reference-screenshots` is absent. Visual sky accuracy is not claimed.

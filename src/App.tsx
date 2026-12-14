@@ -11,6 +11,10 @@ import { MapPicker } from './ui/MapPicker';
 import { getMoonPosition } from './astro/moon';
 import { getPlanetPosition, getSunPosition } from './astro/solarSystem';
 import { getRiseSet } from './astro/riseSet';
+import { classifyTwilight } from './astro/twilight';
+import { fetchOpenMeteoForecast, type WeatherForecast, type WeatherHour } from './weather/openMeteo';
+import { scoreObservingConditions, type SuitabilityResult } from './weather/suitability';
+import { findBestObservingWindow, type BestObservingWindow } from './weather/bestWindow';
 
 function presetFromId(id: string | null): CityPreset | null {
   return CITY_PRESETS.find((preset) => preset.id === id) ?? null;
@@ -33,6 +37,24 @@ function initialDate(): Date {
   return new Date();
 }
 
+function calculateWeatherConditions(hour: WeatherHour, date: Date, location: ObserverLocation): SuitabilityResult & { sunAltitudeDeg: number; twilight: ReturnType<typeof classifyTwilight> } {
+  const sunAltitudeDeg = getSunPosition(date, location).geometricAltitudeDeg;
+  const moon = getMoonPosition(date, location);
+  return {
+    ...scoreObservingConditions({
+      totalCloudPercent: hour.totalCloudPercent,
+      lowCloudPercent: hour.lowCloudPercent,
+      visibilityKm: hour.visibilityKm,
+      moonAboveHorizon: moon.geometricAltitudeDeg > 0,
+      moonIlluminationPercent: moon.illuminationPercent,
+      moonAltitudeDeg: moon.geometricAltitudeDeg,
+      sunAltitudeDeg,
+    }),
+    sunAltitudeDeg,
+    twilight: classifyTwilight(sunAltitudeDeg),
+  };
+}
+
 export default function App() {
   const [selectedCity, setSelectedCity] = useState<SelectedPlace | null>(initialPreset);
   const [date, setDate] = useState(initialDate);
@@ -43,6 +65,11 @@ export default function App() {
   const [locationDialogOpen, setLocationDialogOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [selection, setSelection] = useState<SkySelection | null>(null);
+  const [weatherOpen, setWeatherOpen] = useState(false);
+  const [weatherForecast, setWeatherForecast] = useState<WeatherForecast | null>(null);
+  const [weatherBusy, setWeatherBusy] = useState(false);
+  const [weatherError, setWeatherError] = useState('');
+  const [weatherReloadKey, setWeatherReloadKey] = useState(0);
   const [showLines, setShowLines] = useState(false);
   const [showCompass, setShowCompass] = useState(true);
   const [showGrid, setShowGrid] = useState(false);
@@ -60,6 +87,24 @@ export default function App() {
   }, [date, location]);
 
   useEffect(() => {
+    if (!location) {
+      setWeatherForecast(null);
+      setWeatherBusy(false);
+      return;
+    }
+    const controller = new AbortController();
+    setWeatherForecast(null);
+    setWeatherBusy(true);
+    setWeatherError('');
+    void fetchOpenMeteoForecast(location, controller.signal).then(setWeatherForecast).catch(() => {
+      if (!controller.signal.aborted) setWeatherError(strings.weather.error);
+    }).finally(() => {
+      if (!controller.signal.aborted) setWeatherBusy(false);
+    });
+    return () => controller.abort();
+  }, [location, weatherReloadKey]);
+
+  useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => {
       if (stepMinutes === 1440 && selectedCity) setDate((current) => shiftLocalDate(current, selectedCity.timeZone, 1));
@@ -72,6 +117,30 @@ export default function App() {
   const localInput = useMemo(() => localInputValue(date, timeZone), [date, timeZone]);
   const localDay = localInput.slice(0, 10);
   const localMinute = Number(localInput.slice(11, 13)) * 60 + Number(localInput.slice(14, 16));
+  const forecastLocalInput = useMemo(() => weatherForecast ? localInputValue(date, weatherForecast.timezone) : '', [weatherForecast, date]);
+  const selectedWeatherHour = useMemo(() => {
+    if (!weatherForecast) return null;
+    const key = forecastLocalInput.slice(0, 13);
+    return weatherForecast.hours.find((hour) => hour.localTime.slice(0, 13) === key) ?? null;
+  }, [weatherForecast, forecastLocalInput]);
+  const weatherNow = useMemo(() => {
+    if (!selectedWeatherHour || !location) return null;
+    return calculateWeatherConditions(selectedWeatherHour, date, location);
+  }, [selectedWeatherHour, date, location]);
+  const bestWindow = useMemo(() => {
+    if (!weatherForecast || !location) return null;
+    const dateInForecastZone = forecastLocalInput.slice(0, 10);
+    const hours = weatherForecast.hours.map((hour) => {
+      try {
+        const utc = hour.utc;
+        const conditions = calculateWeatherConditions(hour, utc, location);
+        return { localTime: hour.localTime, utc, score: conditions.score, sunAltitudeDeg: conditions.sunAltitudeDeg };
+      } catch {
+        return null;
+      }
+    }).filter((hour): hour is NonNullable<typeof hour> => hour !== null);
+    return findBestObservingWindow(hours, dateInForecastZone, weatherForecast.timezone);
+  }, [weatherForecast, location, forecastLocalInput]);
   const observerDescription = selectedCity
     ? `${selectedCity.name} · ${selectedCity.observer.latitudeDeg.toFixed(4)}, ${selectedCity.observer.longitudeDeg.toFixed(4)}`
     : strings.location.chooseLocation;
@@ -118,6 +187,7 @@ export default function App() {
         onObjectSelected={setSelection}
       />
       {selection && location && selectedCity && <ObjectInfoPanel selection={selection} date={date} location={location} timeZone={selectedCity.timeZone} onClose={() => setSelection(null)} />}
+      {weatherOpen && <WeatherPanel forecast={weatherForecast} selectedHour={selectedWeatherHour} conditions={weatherNow} bestWindow={bestWindow} loading={weatherBusy} error={weatherError} selectedLocalDate={forecastLocalInput.slice(0, 10)} onRetry={() => setWeatherReloadKey((value) => value + 1)} onClose={() => setWeatherOpen(false)} />}
       <header className="top-bar">
         <div className="brand-lockup">
           <h1>{strings.appName}</h1>
@@ -132,6 +202,7 @@ export default function App() {
             <ToggleButton label={strings.controls.compass} pressed={showCompass} onClick={() => setShowCompass(!showCompass)} />
             <ToggleButton label={strings.controls.grid} pressed={showGrid} onClick={() => setShowGrid(!showGrid)} />
           </div>
+          <button type="button" className="conditions-button" aria-expanded={weatherOpen} onClick={() => setWeatherOpen(!weatherOpen)}>{strings.weather.button}</button>
           <button type="button" className="about-button" onClick={() => setAboutOpen(true)}>{strings.about.button}</button>
         </div>
       </header>
@@ -243,6 +314,50 @@ function ObjectInfoPanel({ selection, date, location, timeZone, onClose }: Objec
       <div className="object-info__header"><h2>{title}</h2><button type="button" className="icon-button" aria-label={strings.objectInfo.close} onClick={onClose}>×</button></div>
       <p><strong>{strings.objectInfo.direction}</strong> {direction}</p>
       {content}
+    </section>
+  );
+}
+
+interface WeatherPanelProps {
+  forecast: WeatherForecast | null;
+  selectedHour: WeatherHour | null;
+  conditions: (SuitabilityResult & { sunAltitudeDeg: number; twilight: ReturnType<typeof classifyTwilight> }) | null;
+  bestWindow: BestObservingWindow | null;
+  loading: boolean;
+  error: string;
+  selectedLocalDate: string;
+  onRetry: () => void;
+  onClose: () => void;
+}
+
+function WeatherPanel({ forecast, selectedHour, conditions, bestWindow, loading, error, selectedLocalDate, onRetry, onClose }: WeatherPanelProps) {
+  const dateFormatter = forecast ? new Intl.DateTimeFormat(undefined, { timeZone: forecast.timezone, dateStyle: 'medium', timeStyle: 'short' }) : null;
+  return (
+    <section className="weather-panel" aria-label={strings.weather.heading} aria-live="polite">
+      <div className="weather-panel__header"><h2>{strings.weather.heading}</h2><button type="button" className="icon-button" aria-label={strings.weather.close} onClick={onClose}>×</button></div>
+      {loading && <p>{strings.weather.loading}</p>}
+      {error && <p role="alert">{error} <button type="button" onClick={onRetry}>{strings.weather.retry}</button></p>}
+      {!loading && !error && !forecast && <p>{strings.weather.unavailable}</p>}
+      {!loading && !error && forecast && selectedHour && conditions && <>
+        <p className={`weather-rating weather-rating--${conditions.rating.toLowerCase().replaceAll(' ', '-')}`}><strong>{strings.weather.ratings[conditions.rating]}</strong> · {conditions.score.toFixed(0)}/100</p>
+        <p className="weather-note">{strings.weather.estimate}</p>
+        <dl className="weather-stats">
+          <div><dt>{strings.weather.totalCloud}</dt><dd>{selectedHour.totalCloudPercent}%</dd></div>
+          <div><dt>{strings.weather.lowCloud}</dt><dd>{selectedHour.lowCloudPercent}%</dd></div>
+          <div><dt>{strings.weather.midCloud}</dt><dd>{selectedHour.midCloudPercent}%</dd></div>
+          <div><dt>{strings.weather.highCloud}</dt><dd>{selectedHour.highCloudPercent}%</dd></div>
+          <div><dt>{strings.weather.visibility}</dt><dd>{selectedHour.visibilityKm.toFixed(1)} km</dd></div>
+          <div><dt>{strings.weather.humidity}</dt><dd>{selectedHour.humidityPercent}%</dd></div>
+          <div><dt>{strings.weather.temperature}</dt><dd>{selectedHour.temperatureC.toFixed(1)}°C</dd></div>
+          <div><dt>{strings.weather.twilight}</dt><dd>{conditions.twilight} ({conditions.sunAltitudeDeg.toFixed(1)}°)</dd></div>
+        </dl>
+        <p>{conditions.sunAltitudeDeg <= -18 ? strings.weather.darkEnough : strings.weather.stillTwilight}</p>
+        <ul className="weather-reasons">{conditions.reasonCodes.map((reason) => <li key={reason}>{strings.weather.reasons[reason]}</li>)}</ul>
+        <h3>{strings.weather.bestWindow}</h3>
+        {bestWindow ? <p>{dateFormatter?.format(new Date(`${bestWindow.startLocal}:00`))} – {dateFormatter?.format(new Date(`${bestWindow.endLocal}:00`))} · {strings.weather.average} {bestWindow.averageScore.toFixed(0)}/100</p> : <p>{selectedLocalDate}: {strings.weather.noWindow}</p>}
+        <p className="weather-note">{strings.weather.directionNote}</p>
+        <p><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">{strings.weather.attribution}</a></p>
+      </>}
     </section>
   );
 }

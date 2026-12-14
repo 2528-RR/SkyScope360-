@@ -9,6 +9,6 @@
 - **Map tile availability and privacy:** location map tiles come from OpenStreetMap's standard raster server. It is best-effort with no SLA; usage must remain policy-compliant and tile requests disclose viewed map area and network address. The app shows attribution and a privacy notice. If public traffic grows substantially, choose an appropriately contracted provider or host tiles under an owner-approved plan.
 - **MapLibre bundle:** a trial vector map implementation exceeded the configured 500 KiB gzip budget (~731 KiB) and was removed. Leaflet raster tiles keep the current bundle within budget.
 - **Device performance:** local build and gzip budgets are measured, but the 3-second first-sky and 60/30 FPS goals have not been benchmarked on a mid-range desktop or phone.
-- **Weather:** provider integration, forecast horizon handling, cloud-layer display, error fallback and suitability scoring remain for Phase 8.
+- **Weather provider verification:** Open-Meteo's free non-commercial API integration, CC BY 4.0 attribution, cache, forecast horizon handling, cloud-layer display, fallback and suitability scoring are implemented. A live API fetch could not be verified from this workspace because DNS resolution failed (`ENOTFOUND api.open-meteo.com`).
 - **End-to-end validation:** Playwright smoke testing and five-city visual comparison reports remain for Phase 9.
 - **Object-selection usability:** star, constellation and solar-system picking is covered by geometry unit tests, but touch selection and visual label placement still need browser/phone review.

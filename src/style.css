@@ -205,6 +205,22 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 .object-info h2 { margin: 0; font-size: 1.1rem; }
 .object-info p { margin: 0.55rem 0; color: #d1d5db; font-size: 0.82rem; line-height: 1.5; }
 .object-info p strong { color: #f4f4f5; }
+.conditions-button { min-height: 44px; padding: 0.45rem 0.8rem; border: 1px solid #4b5563; border-radius: 0.55rem; color: #f4f4f5; background: #111827; cursor: pointer; }
+.weather-panel { position: absolute; z-index: 4; top: 7.2rem; left: 1rem; width: min(25rem, calc(100% - 2rem)); max-height: min(68vh, 42rem); overflow: auto; padding: 0.85rem 1rem; border: 1px solid rgb(255 255 255 / 20%); border-radius: 0.9rem; color: #e5e7eb; background: rgb(3 5 11 / 92%); backdrop-filter: blur(16px); }
+.weather-panel__header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.weather-panel h2 { margin: 0; font-size: 1.1rem; }
+.weather-panel h3 { margin: 1rem 0 0.4rem; font-size: 0.95rem; }
+.weather-panel p, .weather-panel li { color: #d1d5db; font-size: 0.82rem; line-height: 1.5; }
+.weather-panel a { color: #93c5fd; }
+.weather-rating strong { color: #86efac; }
+.weather-rating--poor strong, .weather-rating--not-dark-yet strong { color: #fca5a5; }
+.weather-rating--fair strong { color: #fde68a; }
+.weather-note { color: #9ca3af !important; }
+.weather-stats { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 0.8rem; margin: 0.8rem 0; }
+.weather-stats div { display: contents; }
+.weather-stats dt { color: #9ca3af; }
+.weather-stats dd { margin: 0; text-align: right; }
+.weather-reasons { margin: 0.5rem 0; padding-left: 1.2rem; }
 
 @media (max-width: 760px) {
   .top-bar { align-items: flex-start; padding: 0.7rem 0.75rem; }
@@ -215,6 +231,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
   .toggle-group button, .about-button { min-height: 44px; padding: 0.4rem 0.5rem; font-size: 0.72rem; }
   .time-panel { inset-inline: 0.5rem; bottom: 0.5rem; width: auto; padding: 0.65rem; transform: none; }
   .object-info { top: 7rem; right: 0.5rem; max-height: 42vh; width: min(22rem, calc(100% - 1rem)); }
+  .weather-panel { top: 7rem; left: 0.5rem; max-height: 45vh; width: min(22rem, calc(100% - 1rem)); }
   .time-panel__line { align-items: flex-start; flex-direction: column; }
   .time-actions { justify-content: space-between; gap: 0.3rem; }
   .time-actions button { flex: 1 1 auto; min-width: 44px; padding-inline: 0.45rem; font-size: 0.75rem; }
